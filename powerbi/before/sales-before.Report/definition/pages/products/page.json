@@ -1,0 +1,50 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "products",
+  "displayName": "Products",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "p2-products-table",
+      "target": "p2-category-matrix",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p2-products-table",
+      "target": "p2-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-products-table",
+      "target": "p2-country",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-products-table",
+      "target": "p2-category",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-category-matrix",
+      "target": "p2-products-table",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p2-category-matrix",
+      "target": "p2-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-category-matrix",
+      "target": "p2-country",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-category-matrix",
+      "target": "p2-category",
+      "type": "NoFilter"
+    }
+  ]
+}

@@ -4,3 +4,5 @@ data/demo/*.7z
 output/
 .ipynb_checkpoints/
 __pycache__/
+**/.pbi/cache.abf
+**/.pbi/localSettings.json

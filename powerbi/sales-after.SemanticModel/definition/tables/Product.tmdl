@@ -1,0 +1,48 @@
+table Product
+	lineageTag: 6da838b4-e7b6-5243-8024-af27114ad157
+
+	column 'Product Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 9947d852-2407-5889-b6cc-d2ee5bdcc779
+		summarizeBy: none
+		sourceColumn: Product Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: 7d017d4e-08fd-5c76-97d7-df5ad4b9e6c4
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 6120597a-7593-547b-9090-ecb9c26e02d6
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: d643455b-8446-548c-be62-591e220f6a63
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales Flat",
+				    Columns = Table.SelectColumns(Source, {"Product Key", "Product Name", "Category", "Subcategory"}),
+				    Distinct = Table.Distinct(Columns, {"Product Key"})
+				in
+				    Distinct
+
+	annotation PBI_ResultType = Table

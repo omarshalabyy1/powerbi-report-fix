@@ -1,0 +1,426 @@
+table Sales
+	lineageTag: 8b89e069-970b-5953-aa2b-f3e43f05ed53
+
+	column 'Order Key'
+		dataType: int64
+		lineageTag: 8914889a-1069-5c6b-bce7-7c591aad15a9
+		summarizeBy: sum
+		sourceColumn: Order Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Number'
+		dataType: int64
+		lineageTag: 149746c1-2dfd-5f01-86ae-077ebf67581e
+		summarizeBy: sum
+		sourceColumn: Line Number
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		lineageTag: 13fc6e50-2aac-5262-a3e1-e534b77dc2e2
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Delivery Date'
+		dataType: dateTime
+		lineageTag: 343ddcb2-60a4-53a4-8134-1374851c3ce9
+		summarizeBy: none
+		sourceColumn: Delivery Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Key'
+		dataType: int64
+		lineageTag: fcd39412-cc32-50c6-939b-81879e3fef8a
+		summarizeBy: sum
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Name'
+		dataType: string
+		lineageTag: 62ef4213-9638-56e1-ace3-b6b57faf9a75
+		summarizeBy: none
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Gender
+		dataType: string
+		lineageTag: 978399a0-7b7f-5bb1-befc-0295ea75b953
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column Birthday
+		dataType: dateTime
+		lineageTag: 8ca7ce87-e31e-5b11-945d-1dcc6fc1c219
+		summarizeBy: none
+		sourceColumn: Birthday
+
+		annotation SummarizationSetBy = Automatic
+
+	column Age
+		dataType: int64
+		lineageTag: 9cc95102-b6e2-54bf-89f3-0038c0fc3edf
+		summarizeBy: sum
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = Automatic
+
+	column Occupation
+		dataType: string
+		lineageTag: db54ab35-d688-5a19-b419-f927402218dd
+		summarizeBy: none
+		sourceColumn: Occupation
+
+		annotation SummarizationSetBy = Automatic
+
+	column Company
+		dataType: string
+		lineageTag: a1bd5d7f-9517-5407-a71b-5734347002e2
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Street Address'
+		dataType: string
+		lineageTag: 8a2808e4-5666-5c8d-8e55-139cbf7bba66
+		summarizeBy: none
+		sourceColumn: Street Address
+
+		annotation SummarizationSetBy = Automatic
+
+	column City
+		dataType: string
+		lineageTag: 7ff4aabd-2da0-5ad9-a747-5628fc039c62
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	column State
+		dataType: string
+		lineageTag: ad40a741-5fd8-5d7e-8154-7de39dfbe11f
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Zip Code'
+		dataType: string
+		lineageTag: 35ec8dac-7213-52a1-8a60-ff5fe1875ea5
+		summarizeBy: none
+		sourceColumn: Zip Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 8aa7f251-1d93-5a1d-b595-184b4dc31628
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column Continent
+		dataType: string
+		lineageTag: e5779825-e52d-5e60-8622-9f11c3d19e00
+		summarizeBy: none
+		sourceColumn: Continent
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Key'
+		dataType: int64
+		lineageTag: 55fc89a3-bb57-581c-9e3f-2b5c3d502835
+		summarizeBy: sum
+		sourceColumn: Store Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Store
+		dataType: string
+		lineageTag: d5fe8f72-d0b5-54bf-9d8e-b1d7423cd850
+		summarizeBy: none
+		sourceColumn: Store
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store Country'
+		dataType: string
+		lineageTag: fb75c8b5-08ab-5f0e-b2cc-ee0d410ce1b0
+		summarizeBy: none
+		sourceColumn: Store Country
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Store State'
+		dataType: string
+		lineageTag: 2735cdd0-a057-5fba-9f23-d9406c283fb9
+		summarizeBy: none
+		sourceColumn: Store State
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Key'
+		dataType: int64
+		lineageTag: e144f2e1-48f4-511d-988b-f682e2a8f17c
+		summarizeBy: sum
+		sourceColumn: Product Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Code'
+		dataType: string
+		lineageTag: f42b563c-774e-55ae-b3cd-2d770e9836cc
+		summarizeBy: none
+		sourceColumn: Product Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Name'
+		dataType: string
+		lineageTag: de52bfc0-1793-585b-b033-4e1876a4b6b0
+		summarizeBy: none
+		sourceColumn: Product Name
+
+		annotation SummarizationSetBy = Automatic
+
+	column Manufacturer
+		dataType: string
+		lineageTag: b89da057-4428-5798-80d9-c22108bb4375
+		summarizeBy: none
+		sourceColumn: Manufacturer
+
+		annotation SummarizationSetBy = Automatic
+
+	column Brand
+		dataType: string
+		lineageTag: 1d58dfda-55c5-5d63-94df-091988598a2c
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column Color
+		dataType: string
+		lineageTag: 52bff7d5-68f0-59e9-b79b-2955b9ec1717
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: 9e89ef52-d5eb-5466-8298-cbaa9e98e150
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: c80e007e-949f-58fa-bf77-e6a524f28852
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		lineageTag: d3ab77b3-3a9d-5c91-ae7f-28624400db88
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: double
+		lineageTag: c0b80040-e8b5-565e-a339-5792660f9b2b
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Price'
+		dataType: double
+		lineageTag: aa26264b-4c8d-5f19-b755-8bc403b25179
+		summarizeBy: sum
+		sourceColumn: Net Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Cost'
+		dataType: double
+		lineageTag: 81abc7fc-845b-5dea-ae0f-8352b3b35da2
+		summarizeBy: sum
+		sourceColumn: Unit Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 1ba322b3-e038-55ff-97cf-afc439683af6
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Exchange Rate'
+		dataType: double
+		lineageTag: c9d873fe-51d0-5d8f-ba4a-c708cb2189b9
+		summarizeBy: sum
+		sourceColumn: Exchange Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Amount' = Sales[Quantity] * Sales[Net Price]
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 34732984-2183-5c46-923b-f2d90afb40b0
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Cost' = Sales[Quantity] * Sales[Unit Cost]
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 5ee49505-08e7-53ab-93b9-841cc7a9f1d4
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Line Margin' = Sales[Line Amount] - Sales[Line Cost]
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 4e7c62d8-5459-5c8c-9e20-bc49890c5288
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year = YEAR ( Sales[Order Date] )
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f40efa4-bdd5-587c-9b26-d1b19bafdded
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month = FORMAT ( Sales[Order Date], "mmm" )
+		dataType: string
+		lineageTag: 44e7dea6-fa9d-5559-bb01-eb8cadfa828a
+		summarizeBy: none
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number' = MONTH ( Sales[Order Date] )
+		dataType: int64
+		formatString: 0
+		lineageTag: dc5fcc97-fa83-5524-b07b-db312e19e98e
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	/// revenue in US dollars, summed from the stored Line Amount column.
+	measure 'Sales Amount' =
+			SUMX ( Sales, Sales[Line Amount] )
+		formatString: \$#,0
+		lineageTag: 0d58629f-7f03-5afc-80e6-35a163567e03
+
+	/// cost in US dollars, summed from the stored Line Cost column.
+	measure 'Total Cost' =
+			SUMX ( Sales, Sales[Line Cost] )
+		formatString: \$#,0
+		lineageTag: f6b8bf8d-5f49-5f24-b106-d14b8f274db2
+
+	/// summed from the stored Line Margin column.
+	measure Margin =
+			SUMX ( Sales, Sales[Line Margin] )
+		formatString: \$#,0
+		lineageTag: c63fb63e-7f1d-5f51-b69e-8fbea561d737
+
+	/// Margin as a share of Sales Amount.
+	measure 'Margin %' =
+			IF ( [Sales Amount] = 0, BLANK (), [Margin] / [Sales Amount] )
+		formatString: 0.0%
+		lineageTag: 0a3ba1bf-9edb-5aeb-82e6-2af35d35296d
+
+	/// number of distinct orders.
+	measure Orders =
+			COUNTROWS ( SUMMARIZE ( Sales, Sales[Order Key] ) )
+		formatString: #,0
+		lineageTag: a236567f-de6b-5935-a6f8-115d3f43ba49
+
+	/// number of distinct customers who bought.
+	measure Customers =
+			COUNTROWS ( SUMMARIZE ( Sales, Sales[Customer Key] ) )
+		formatString: #,0
+		lineageTag: c9ad2ad8-630a-52a1-832d-f1588e80d1f3
+
+	/// Sales Amount per order.
+	measure 'Avg Order Value' =
+			AVERAGEX ( VALUES ( Sales[Order Key] ), [Sales Amount] )
+		formatString: \$#,0.00
+		lineageTag: c7fff031-2e26-5e38-aa9b-8b4193c0fc36
+
+	/// Sales Amount for the same months one year earlier.
+	measure 'Sales PY' =
+			CALCULATE (
+			    [Sales Amount],
+			    FILTER ( ALL ( Sales[Year] ), Sales[Year] = MAX ( Sales[Year] ) - 1 )
+			)
+		formatString: \$#,0
+		lineageTag: 6f9ee7f0-9736-56dd-8964-6994d149aedb
+
+	/// change against the previous year; blank when there is no previous year.
+	measure 'Sales YoY %' =
+			IF ( [Sales PY] = 0, BLANK (), ( [Sales Amount] - [Sales PY] ) / [Sales PY] )
+		formatString: 0.0%
+		lineageTag: ec6122a6-48b4-5ae4-b90d-5a35236d080c
+
+	/// the product's place by Sales Amount among the products in the current filters.
+	measure 'Product Rank' =
+			IF ( ISBLANK ( [Sales Amount] ), BLANK (), RANKX ( ALL ( Sales[Product Name] ), [Sales Amount] ) )
+		formatString: 0
+		lineageTag: 7592a014-a5d7-5777-9f71-9becb1cc0024
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents("C:\Users\DELL\GitHub\powerbi-report-fix\data\input\sales_flat.csv"),
+				        [Delimiter = ",", Columns = 35, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Order Key", Int64.Type}, {"Line Number", Int64.Type},
+				            {"Order Date", type date}, {"Delivery Date", type date},
+				            {"Customer Key", Int64.Type}, {"Customer Name", type text}, {"Gender", type text},
+				            {"Birthday", type date}, {"Age", Int64.Type}, {"Occupation", type text},
+				            {"Company", type text}, {"Street Address", type text}, {"City", type text},
+				            {"State", type text}, {"Zip Code", type text}, {"Country", type text},
+				            {"Continent", type text}, {"Store Key", Int64.Type}, {"Store", type text},
+				            {"Store Country", type text}, {"Store State", type text}, {"Product Key", Int64.Type},
+				            {"Product Code", type text}, {"Product Name", type text}, {"Manufacturer", type text},
+				            {"Brand", type text}, {"Color", type text}, {"Category", type text},
+				            {"Subcategory", type text}, {"Quantity", Int64.Type}, {"Unit Price", type number},
+				            {"Net Price", type number}, {"Unit Cost", type number}, {"Currency Code", type text},
+				            {"Exchange Rate", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

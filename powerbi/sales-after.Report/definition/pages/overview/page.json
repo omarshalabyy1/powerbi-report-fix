@@ -1,0 +1,175 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "overview",
+  "displayName": "Overview",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "p1-month-chart",
+      "target": "p1-card-sales-amount",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-card-sales-yoy",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-card-margin",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-card-orders",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-card-avg-order-value",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-card-customers",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-category-bars",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-country-bars",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-country",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-month-chart",
+      "target": "p1-category",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-card-sales-amount",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-card-sales-yoy",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-card-margin",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-card-orders",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-card-avg-order-value",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-card-customers",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-month-chart",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-country-bars",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-country",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-category-bars",
+      "target": "p1-category",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-card-sales-amount",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-card-sales-yoy",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-card-margin",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-card-orders",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-card-avg-order-value",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-card-customers",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-month-chart",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-category-bars",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-country",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-category",
+      "type": "NoFilter"
+    }
+  ]
+}

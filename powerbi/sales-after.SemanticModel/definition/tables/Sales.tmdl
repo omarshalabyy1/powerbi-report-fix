@@ -1,0 +1,167 @@
+table Sales
+	lineageTag: a1562e46-e58b-55d8-a301-eb441788e32d
+
+	column 'Order Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: f78dde0d-ccfe-58ae-90f4-a09573ba949c
+		summarizeBy: none
+		sourceColumn: Order Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		lineageTag: 012afee3-a4d2-5351-b253-202c40f22740
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Customer Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: f5f2a8b7-7a3b-5e5c-ac12-e121075750f8
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Product Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 7dd49f5a-095b-593d-8480-4c8ad657988b
+		summarizeBy: none
+		sourceColumn: Product Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Quantity
+		dataType: int64
+		formatString: #,0
+		isHidden
+		lineageTag: cc28675c-0d29-5b55-aa8f-b06fac716f76
+		summarizeBy: sum
+		sourceColumn: Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Net Price'
+		dataType: double
+		formatString: "$"#,0.00
+		isHidden
+		lineageTag: 31db14c6-ea37-5ff9-aba0-782b18f765ab
+		summarizeBy: sum
+		sourceColumn: Net Price
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Cost'
+		dataType: double
+		formatString: "$"#,0.00
+		isHidden
+		lineageTag: 2994d55b-a85f-56b2-afba-8bf5306d9868
+		summarizeBy: sum
+		sourceColumn: Unit Cost
+
+		annotation SummarizationSetBy = Automatic
+
+	/// revenue in US dollars, quantity times net price, from the fact columns (no calculated column).
+	measure 'Sales Amount' =
+			SUMX ( Sales, Sales[Quantity] * Sales[Net Price] )
+		formatString: "$"#,0
+		displayFolder: Sales
+		lineageTag: a28400a0-a09d-58b5-a6f4-c0eee8bc74fa
+
+	/// cost in US dollars, quantity times unit cost.
+	measure 'Total Cost' =
+			SUMX ( Sales, Sales[Quantity] * Sales[Unit Cost] )
+		formatString: "$"#,0
+		displayFolder: Sales
+		lineageTag: 2e2a9d14-96fd-5f5d-a328-3ee95e9d069a
+
+	/// Sales Amount minus Total Cost.
+	measure Margin =
+			[Sales Amount] - [Total Cost]
+		formatString: "$"#,0
+		displayFolder: Sales
+		lineageTag: 7f91328d-3434-5d41-b9fb-65ff7a6c2ec7
+
+	/// Margin as a share of Sales Amount; blank when there are no sales.
+	measure 'Margin %' =
+			DIVIDE ( [Margin], [Sales Amount] )
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 7d20289f-dac0-5b4b-a8bf-8c7121ff125d
+
+	/// number of distinct orders.
+	measure Orders =
+			DISTINCTCOUNT ( Sales[Order Key] )
+		formatString: #,0
+		displayFolder: Orders and customers
+		lineageTag: aef51d61-579e-5112-bddc-e698b4433288
+
+	/// number of distinct customers who bought.
+	measure Customers =
+			DISTINCTCOUNT ( Sales[Customer Key] )
+		formatString: #,0
+		displayFolder: Orders and customers
+		lineageTag: 9b0159ba-970a-5d96-8f42-283b81f89e0f
+
+	/// Sales Amount per order. One division, no iteration over orders.
+	measure 'Avg Order Value' =
+			DIVIDE ( [Sales Amount], [Orders] )
+		formatString: "$"#,0.00
+		displayFolder: Orders and customers
+		lineageTag: 2f6791f8-ea18-5a9a-b95a-7b80f5b0dcf5
+
+	/// Sales Amount for the same dates one year earlier, through the marked Date table.
+	measure 'Sales PY' =
+			CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: "$"#,0
+		displayFolder: Time
+		lineageTag: b3c1973b-9a63-5076-9bfb-9e28d13da1ba
+
+	/// change against the previous year; blank when there is no previous year.
+	measure 'Sales YoY %' =
+			VAR CurrentSales = [Sales Amount]
+			VAR PreviousSales = [Sales PY]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( PreviousSales ),
+			        DIVIDE ( CurrentSales - PreviousSales, PreviousSales )
+			    )
+		formatString: 0.0%
+		displayFolder: Time
+		lineageTag: 411f098e-06ce-535e-9213-25cef4c7b2fc
+
+	/// the product's place by Sales Amount among the products in the current filters; ties share a rank.
+	measure 'Product Rank' =
+			VAR CurrentSales = [Sales Amount]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( CurrentSales ),
+			        RANKX ( ALL ( Product[Product Name] ), [Sales Amount], CurrentSales )
+			    )
+		formatString: 0
+		displayFolder: Rank
+		lineageTag: e6ca0a09-dfed-5a9a-b0ac-946f88597728
+
+	partition Sales = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales Flat",
+				    Fact = Table.SelectColumns(
+				        Source,
+				        {"Order Key", "Order Date", "Customer Key", "Product Key", "Quantity", "Net Price", "Unit Cost"}
+				    )
+				in
+				    Fact
+
+	annotation PBI_ResultType = Table

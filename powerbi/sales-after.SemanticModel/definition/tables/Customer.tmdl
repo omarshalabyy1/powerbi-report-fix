@@ -1,0 +1,32 @@
+table Customer
+	lineageTag: 797a73e9-ef62-581b-b507-836d07299bf7
+
+	column 'Customer Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: ae95d8e7-6a39-5d09-aa55-50890f037e87
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country
+		dataType: string
+		lineageTag: 6f286a7a-181c-5043-b9ad-4a77c23779a4
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Customer = m
+		mode: import
+		source =
+				let
+				    Source = #"Sales Flat",
+				    Columns = Table.SelectColumns(Source, {"Customer Key", "Country"}),
+				    Distinct = Table.Distinct(Columns, {"Customer Key"})
+				in
+				    Distinct
+
+	annotation PBI_ResultType = Table
