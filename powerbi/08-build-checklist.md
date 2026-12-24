@@ -41,11 +41,11 @@ Follow it top to bottom: the slow report first, then the fixed one, then the tim
 ## The fixed report
 
 15. **Close Desktop** (it frees the slow model's memory), then open a **blank report**. File > Options and settings > Options > Current file > Data load: **Auto date/time unticked**.
-16. **Power Query** ([01-power-query.md](01-power-query.md)): `DataFolder`, `Sales Flat` (load off), `Sales`, `Customer`, `Product` > Close & Apply.
-    **Check:** Sales <!--n:sales_rows-->2,098,633<!--/n--> · Customer <!--n:customers_dim-->88,063<!--/n--> · Product <!--n:products_count-->2,517<!--/n--> rows.
-17. **Model** ([02-model.md](02-model.md)): the Date table, then its type, mark as date table, sort-by and formats; the column formats; the three relationships; the hidden columns.
-    **Check:** Date <!--n:date_rows-->3,653<!--/n--> rows; Model view shows the star (three lines, `1` on each dimension, `*` on Sales).
-18. **Measures** ([03-measures.dax](03-measures.dax)): the ten measures with their format strings and display folders.
+16. **Power Query** ([01-power-query.md](01-power-query.md)): `DataFolder` and the twenty table queries, one per file, > Close & Apply.
+    **Check:** every table's row count against the list at the end of `01-power-query.md` (Sales <!--n:rows_sales-->2,098,633<!--/n--> · Orders <!--n:rows_orders-->875,901<!--/n--> · Exchange Rate <!--n:rows_exchange_rate-->16,769<!--/n--> · Store Product <!--n:rows_store_product-->146,396<!--/n--> and the dimensions).
+17. **Model** ([02-model.md](02-model.md)): the Date table, then its type, mark as date table, sort-by and formats; the column formats; the 23 relationships (one inactive); the hidden columns.
+    **Check:** Date <!--n:date_rows-->3,653<!--/n--> rows; Model view shows 22 tables and 23 lines (one dashed, `1` on the one side, `*` on the many side).
+18. **Measures** ([03-measures.dax](03-measures.dax)): the seventeen measures with their format strings and display folders.
     **Check:** temporary card with Sales Amount, display units None: <!--n:sales_all-->$2,127,928,962<!--/n-->. Delete it.
 19. **Theme:** as step 8.
 20. **Pages, sync slicers and interactions:** steps 9 to 12 again, with the fixed report's fields as written in `04-pages.md`.

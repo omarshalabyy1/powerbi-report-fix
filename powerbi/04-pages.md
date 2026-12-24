@@ -1,50 +1,100 @@
 # 4. Pages and visuals
 
-Two pages, the same in the slow report and the fixed report, so the timings compare like for like. Fields are written for the fixed report; the slow report uses the matching Sales column (the mapping is in [before/README.md](before/README.md)). Measures have the same names in both.
+The fixed report has 5 pages. The slow report has the first two, the same in layout, so the timings compare like for like; its fields are the matching `Sales` columns (the mapping is in [before/README.md](before/README.md)), and the measures have the same names in both. This file is written from the fixed report's PBIR files by `tools/gen_pages_doc.py`, so positions, fields and titles are what the report holds; the formatting of each visual is in its `visual.json`.
 
-Canvas: Format page > Canvas settings > Type 16:9 (1280 × 720); View > Page view > Fit to page. Positions are in pixels: Format visual > General > Properties > Size and Position. Build the visuals in the order listed.
-
-Colours are named by theme slot from [05-theme.json](05-theme.json) (Theme colour 1 = first `dataColors` entry, and so on), never typed by hand. Number formats come from the measures ([03-measures.dax](03-measures.dax)); no visual overrides them, except the display units noted below. Every visual keeps the default tooltip (its own fields); there are no tooltip fields, tooltip pages, drill-through pages, bookmarks or buttons. Interactions are in [07-interactions.md](07-interactions.md).
+Canvas: 1280 × 720, fit to page. Colours come from the theme [05-theme.json](05-theme.json), number formats from the measures ([03-measures.dax](03-measures.dax)); no visual overrides them except the display units (millions on the charts). Each page has a question as its header, a rail of page buttons on the left, and the slicers on the right of the header. Interactions are in [07-interactions.md](07-interactions.md).
 
 ## Page 1: Overview
 
-Rename the page **Overview** (double-click the tab).
+Header: "How are sales doing?". Background `bg_after_overview.png` (the rail, the cards and the icons are drawn on it); the rail buttons `ff_nav00` to `ff_nav04` open the pages.
 
-| ID | Visual | X | Y | W | H | Fields (well: field) | Format |
+| Visual | Type | X | Y | W | H | Fields (role: field) | Title or setting |
 |---|---|---|---|---|---|---|---|
-| P1-T | Text box | 20 | 10 | 600 | 50 | Text: "Sales overview" | Segoe UI Semibold, 20, colour: Theme colour 2 (navy) |
-| P1-S1 | Slicer | 700 | 10 | 180 | 60 | Field: `Date[Year]` | Slicer settings > Style: **Dropdown**; Selection: **Single select** on; select **<!--n:check_year-->2023<!--/n-->** (`report.check_year`). Header on |
-| P1-S2 | Slicer | 890 | 10 | 180 | 60 | Field: `Customer[Country]` | Style: Dropdown; Single select off (Ctrl+click picks several); "Select all" option off; nothing selected. Header on |
-| P1-S3 | Slicer | 1080 | 10 | 180 | 60 | Field: `Product[Category]` | As P1-S2 |
-| P1-V1 | Card | 20 | 80 | 200 | 100 | Fields: Sales Amount | Callout value: display units **None**; Category label on (shows the measure name); Title off |
-| P1-V2 | Card | 230 | 80 | 200 | 100 | Fields: Sales YoY % | As P1-V1 |
-| P1-V3 | Card | 440 | 80 | 200 | 100 | Fields: Margin % | As P1-V1 |
-| P1-V4 | Card | 650 | 80 | 200 | 100 | Fields: Orders | As P1-V1 |
-| P1-V5 | Card | 860 | 80 | 200 | 100 | Fields: Avg Order Value | As P1-V1 |
-| P1-V6 | Card | 1070 | 80 | 190 | 100 | Fields: Customers | As P1-V1 |
-| P1-V7 | Line and clustered column chart | 20 | 200 | 820 | 500 | X-axis: `Date[Month]` · Column y-axis: Sales Amount · Line y-axis: Sales PY · Column legend: empty · Tooltips: empty | Title on: "Sales and previous year by month"; Legend on, position Top; Data labels off; Y-axis display units Millions; Sort axis: Month, ascending (follows Month Number) |
-| P1-V8 | Clustered bar chart | 850 | 200 | 410 | 245 | Y-axis: `Product[Category]` · X-axis: Sales Amount · Legend: empty · Tooltips: empty | Title on: "Sales by category"; Data labels on, display units Millions, 2 decimal places; Legend off; Sort axis: Sales Amount, descending |
-| P1-V9 | Clustered bar chart | 850 | 455 | 410 | 245 | Y-axis: `Customer[Country]` · X-axis: Sales Amount · Legend: empty · Tooltips: empty | Title on: "Sales by country"; otherwise as P1-V8 |
+| `p1-year` | slicer | 798 | 10 | 150 | 64 | Values: `Date[Year]` | single select, default 2023 |
+| `p1-country` | slicer | 956 | 10 | 150 | 64 | Values: `Country[Country]` | multi select |
+| `p1-category` | slicer | 1114 | 10 | 150 | 64 | Values: `Category[Category]` | multi select |
+| `p1-card-sales-amount` | card | 96 | 110 | 154 | 62 | Values: `[Sales Amount]` |  |
+| `p1-card-sales-yoy` | card | 334 | 110 | 154 | 62 | Values: `[Sales YoY %]` |  |
+| `p1-card-orders` | card | 572 | 110 | 154 | 62 | Values: `[Orders]` |  |
+| `p1-card-avg-order-value` | card | 810 | 110 | 154 | 62 | Values: `[Avg Order Value]` |  |
+| `p1-card-customers` | card | 1048 | 110 | 154 | 62 | Values: `[Customers]` |  |
+| `p1-trend-chart` | areaChart | 98 | 204 | 753 | 222 | Category: `Date[Month]` · Y: `[Sales Amount]`, `[Sales PY]` | Are we selling more than last year? |
+| `p1-category-treemap` | treemap | 887 | 204 | 367 | 222 | Group: `Category[Category]` · Values: `[Sales Amount]` | Where does the money come from? |
+| `p1-country-bars` | clusteredBarChart | 98 | 456 | 753 | 244 | Category: `Country[Country]` · Y: `[Sales Amount]` | Which countries buy the most? |
+| `p1-margin-card` | card | 887 | 456 | 367 | 244 | Values: `[Margin %]` | How much do we keep as margin? |
 
-13 visuals: a text box, 3 slicers, 6 cards, 3 charts.
+1 areaChart, 6 card, 1 clusteredBarChart, 3 slicer, 1 treemap.
 
 ## Page 2: Products
 
-Add a page (+ at the bottom) and rename it **Products**. Copy P1-T and the three slicers from page 1 (Ctrl+C, then Ctrl+V on page 2) and choose **Sync** when Power BI asks; they keep their positions. Change the title text.
+Header: "Which products drive sales?". Background `bg_after_products.png` (the rail, the cards and the icons are drawn on it); the rail buttons `ff_nav00` to `ff_nav04` open the pages.
 
-| ID | Visual | X | Y | W | H | Fields (well: field) | Format |
+| Visual | Type | X | Y | W | H | Fields (role: field) | Title or setting |
 |---|---|---|---|---|---|---|---|
-| P2-T | Text box | 20 | 10 | 600 | 50 | Text: "Products" | As P1-T |
-| P2-S1 to P2-S3 | Slicers | as P1-S1 to P1-S3 | | | | Year, Country, Category | Synced with page 1 |
-| P2-V1 | Table | 20 | 80 | 760 | 620 | Columns, in this order: `Product[Product Name]`, Sales Amount, Sales PY, Sales YoY %, Margin %, Customers, Product Rank | Title on: "Products by sales"; Totals **off**; Sort: Sales Amount, descending; Cell elements: **Data bars** on Sales Amount (positive bar: Theme colour 1); **Font colour** on Sales YoY % by rules: if value is less than 0 then the theme's `bad` colour (Custom colour, value from `05-theme.json`), if value is greater than or equal to 0 then Theme colour 1 |
-| P2-V2 | Matrix | 790 | 80 | 470 | 620 | Rows: `Product[Category]`, then `Product[Subcategory]` · Columns: empty · Values: Sales Amount, Sales YoY %, Margin % | Title on: "Sales by category"; Layout: Stepped; Row subtotals on; Grand total on; Sort: Sales Amount, descending; leave it collapsed to Category |
+| `p2-year` | slicer | 798 | 10 | 150 | 64 | Values: `Date[Year]` | single select, default 2023 |
+| `p2-country` | slicer | 956 | 10 | 150 | 64 | Values: `Country[Country]` | multi select |
+| `p2-category` | slicer | 1114 | 10 | 150 | 64 | Values: `Category[Category]` | multi select |
+| `p2-products-table` | tableEx | 98 | 96 | 660 | 604 | Values: `Product[Product Name]`, `Color[Color]`, `[Sales Amount]`, `[Sales YoY %]`, `[Margin %]`, `[Customers]`, `[Product Rank]` | Which products sell the most? |
+| `p2-category-scatter` | scatterChart | 794 | 96 | 460 | 282 | Category: `Category[Category]` · X: `[Margin %]` · Y: `[Sales YoY %]` · Size: `[Sales Amount]` | Which categories grow and keep their margin? |
+| `p2-category-matrix` | pivotTable | 794 | 412 | 460 | 288 | Rows: `Category[Category]`, `Subcategory[Subcategory]` · Values: `[Sales Amount]`, `[Sales YoY %]`, `[Margin %]` | How does each category split? |
 
-6 visuals: a text box, 3 slicers, a table, a matrix. 19 visuals in the report.
+1 pivotTable, 1 scatterChart, 3 slicer, 1 tableEx.
+
+## Page 3: Where
+
+Header: "Where do customers buy?". Background `bg_after_where.png` (the rail, the cards and the icons are drawn on it); the rail buttons `ff_nav00` to `ff_nav04` open the pages.
+
+| Visual | Type | X | Y | W | H | Fields (role: field) | Title or setting |
+|---|---|---|---|---|---|---|---|
+| `p3-year` | slicer | 798 | 10 | 150 | 64 | Values: `Date[Year]` | single select, default 2023 |
+| `p3-country` | slicer | 956 | 10 | 150 | 64 | Values: `Country[Country]` | multi select |
+| `p3-category` | slicer | 1114 | 10 | 150 | 64 | Values: `Category[Category]` | multi select |
+| `p3-geography-matrix` | pivotTable | 98 | 96 | 660 | 604 | Rows: `Continent[Continent]`, `Country[Country]`, `State[State]`, `City[City]` · Values: `[Sales Amount]`, `[Sales YoY %]`, `[Customers]` | Where do customers live and buy? |
+| `p3-ageband-bars` | barChart | 794 | 96 | 460 | 282 | Category: `Age Band[Age Band]` · Y: `[Sales Amount]` · Series: `Customer[Gender]` | Which age groups spend the most? |
+| `p3-occupation-table` | tableEx | 794 | 412 | 460 | 288 | Values: `Occupation[Occupation]`, `[Sales Amount]`, `[Customers]` | Which jobs spend the most? |
+
+1 barChart, 1 pivotTable, 3 slicer, 1 tableEx.
+
+## Page 4: Stores
+
+Header: "Which stores reach every product?". Background `bg_after_stores.png` (the rail, the cards and the icons are drawn on it); the rail buttons `ff_nav00` to `ff_nav04` open the pages.
+
+| Visual | Type | X | Y | W | H | Fields (role: field) | Title or setting |
+|---|---|---|---|---|---|---|---|
+| `p4-year` | slicer | 798 | 10 | 150 | 64 | Values: `Date[Year]` | single select, default 2023 |
+| `p4-country` | slicer | 956 | 10 | 150 | 64 | Values: `Country[Country]` | multi select |
+| `p4-category` | slicer | 1114 | 10 | 150 | 64 | Values: `Category[Category]` | multi select |
+| `p4-store-table` | tableEx | 98 | 96 | 660 | 604 | Values: `Store[Store]`, `[Sales Amount]`, `[Orders]`, `[Avg Delivery Days]`, `[Products Carried]`, `[Store Coverage %]` | Which stores sell the most and carry the most products? |
+| `p4-store-country-bars` | clusteredBarChart | 794 | 96 | 460 | 282 | Category: `Store Country[Store Country]` · Y: `[Sales Amount]` | Which store countries sell the most? |
+| `p4-brand-matrix` | pivotTable | 794 | 412 | 460 | 288 | Rows: `Manufacturer[Manufacturer]`, `Brand[Brand]`, `Product[Product Name]` · Values: `[Sales Amount]`, `[Stores Carrying]` | Which brands reach the most stores? |
+
+1 clusteredBarChart, 1 pivotTable, 3 slicer, 1 tableEx.
+
+## Page 5: Currency
+
+Header: "How have exchange rates moved?". Background `bg_after_currency.png` (the rail, the cards and the icons are drawn on it); the rail buttons `ff_nav00` to `ff_nav04` open the pages.
+
+| Visual | Type | X | Y | W | H | Fields (role: field) | Title or setting |
+|---|---|---|---|---|---|---|---|
+| `p5-year` | slicer | 956 | 10 | 150 | 64 | Values: `Date[Year]` | multi select, default 2023 |
+| `p5-currency-code` | slicer | 1114 | 10 | 150 | 64 | Values: `Currency[Currency Code]` | multi select |
+| `p5-rate-trend` | lineChart | 98 | 96 | 660 | 604 | Category: `Date[Year Month]` · Series: `Currency[Currency Code]` · Y: `[Avg Exchange Rate]` | How have exchange rates moved? |
+| `p5-orders-bars` | clusteredBarChart | 794 | 96 | 460 | 282 | Category: `Currency[Currency Name]` · Y: `[Orders]` | Which currencies do customers pay in? |
+| `p5-currency-table` | tableEx | 794 | 412 | 460 | 288 | Values: `Currency[Currency Code]`, `Currency[Currency Name]`, `[Avg Exchange Rate]`, `[Orders]`, `[Sales Amount]` | What is each currency worth? |
+
+1 clusteredBarChart, 1 lineChart, 2 slicer, 1 tableEx.
 
 ## Sync slicers
 
-View > Sync slicers. For each of Year, Country and Category: **Sync** and **Visible** ticked on Overview and Products. Picking a year on one page then shows it on the other.
+The slicers that share a field are synced across the pages that have them (View > Sync slicers: Sync and Visible ticked):
+
+| Field | Pages |
+|---|---|
+| `Date[Year]` | overview, products, where, stores, currency |
+| `Country[Country]` | overview, products, where, stores |
+| `Category[Category]` | overview, products, where, stores |
+| `Currency[Currency Code]` | currency |
 
 ## Before you take screenshots or timings
 
-Set the slicers back to the default: Year <!--n:check_year-->2023<!--/n-->, Country and Category with nothing selected, nothing clicked. The numbers in [06-checks.md](06-checks.md) are for this state.
+Set the slicers back to the default: Year <!--n:check_year-->2023<!--/n-->, Country, Category and Currency Code with nothing selected, nothing clicked. The numbers in [06-checks.md](06-checks.md) are for this state.

@@ -2,33 +2,3 @@ expression DataFolder = "C:\Users\DELL\GitHub\powerbi-report-fix\output\" meta [
 	lineageTag: 9f4eca08-e942-5693-a962-9afad17e6dca
 
 	annotation PBI_ResultType = Text
-
-expression 'Sales Flat' =
-		let
-		    Source = Csv.Document(
-		        File.Contents(DataFolder & "sales.csv"),
-		        [Delimiter = ",", Columns = 11, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
-		    ),
-		    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
-		    Types = Table.TransformColumnTypes(
-		        Headers,
-		        {
-		            {"Order Key", Int64.Type},
-		            {"Order Date", type date},
-		            {"Customer Key", Int64.Type},
-		            {"Country", type text},
-		            {"Product Key", Int64.Type},
-		            {"Product Name", type text},
-		            {"Category", type text},
-		            {"Subcategory", type text},
-		            {"Quantity", Int64.Type},
-		            {"Net Price", type number},
-		            {"Unit Cost", type number}
-		        },
-		        "en-US"
-		    )
-		in
-		    Types
-	lineageTag: 9b017b2c-2510-5d51-84b1-336d02a820dc
-
-	annotation PBI_ResultType = Table

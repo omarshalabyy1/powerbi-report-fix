@@ -2,12 +2,12 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.7.0/schema.json",
   "name": "p2-category-matrix",
   "position": {
-    "x": 790,
-    "y": 80,
-    "z": 5,
-    "height": 620,
-    "width": 470,
-    "tabOrder": 5
+    "x": 794,
+    "y": 412,
+    "z": 22,
+    "height": 288,
+    "width": 460,
+    "tabOrder": 22
   },
   "visual": {
     "visualType": "pivotTable",
@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Product"
+                      "Entity": "Category"
                     }
                   },
                   "Property": "Category"
                 }
               },
-              "queryRef": "Product.Category",
+              "queryRef": "Category.Category",
               "nativeQueryRef": "Category",
               "active": true
             },
@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Product"
+                      "Entity": "Subcategory"
                     }
                   },
                   "Property": "Subcategory"
                 }
               },
-              "queryRef": "Product.Subcategory",
+              "queryRef": "Subcategory.Subcategory",
               "nativeQueryRef": "Subcategory",
               "active": false
             }
@@ -54,13 +54,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Sales Amount"
                 }
               },
-              "queryRef": "Sales.Sales Amount",
+              "queryRef": "_Measures.Sales Amount",
               "nativeQueryRef": "Sales Amount"
             },
             {
@@ -68,13 +68,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Sales YoY %"
                 }
               },
-              "queryRef": "Sales.Sales YoY %",
+              "queryRef": "_Measures.Sales YoY %",
               "nativeQueryRef": "Sales YoY %"
             },
             {
@@ -82,13 +82,13 @@
                 "Measure": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Sales"
+                      "Entity": "_Measures"
                     }
                   },
                   "Property": "Margin %"
                 }
               },
-              "queryRef": "Sales.Margin %",
+              "queryRef": "_Measures.Margin %",
               "nativeQueryRef": "Margin %"
             }
           ]
@@ -101,7 +101,7 @@
               "Measure": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Sales"
+                    "Entity": "_Measures"
                   }
                 },
                 "Property": "Sales Amount"
@@ -113,6 +113,58 @@
       }
     },
     "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
       "title": [
         {
           "properties": {
@@ -126,7 +178,20 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales by category'"
+                  "Value": "'How does each category split?'"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "general": [
+        {
+          "properties": {
+            "altText": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Sales, growth and margin by category and subcategory'"
                 }
               }
             }
@@ -134,6 +199,47 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "columnHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "rowHeaders": [
+        {
+          "properties": {
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

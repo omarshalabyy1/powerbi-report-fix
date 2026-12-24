@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" width="1000" height="200" role="img" aria-label="Power BI report fix: a slow sales report rebuilt as a star schema with clean DAX, with the same numbers.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 200" width="1000" height="200" role="img" aria-label="Power BI report fix: a slow sales report rebuilt as a normalized model with clean DAX, with the same numbers.">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B1220"/>
@@ -30,7 +30,7 @@
   <path class="wave" stroke="#A78BFA" stroke-opacity="0.45" style="animation-duration:9s" d="M0 182 C 180 156, 330 204, 520 178 S 820 154, 1000 176"/>
 
   <text x="40" y="82" class="sans" font-size="46" font-weight="700" fill="#FFFFFF">Power BI report fix</text>
-  <text x="42" y="116" class="sans" font-size="20" font-weight="600" fill="#5EEAD4">A slow sales report rebuilt as a star schema with clean DAX.</text>
+  <text x="42" y="116" class="sans" font-size="20" font-weight="600" fill="#5EEAD4">A slow sales report rebuilt as a normalized model with clean DAX.</text>
   <text x="42" y="144" class="sans" font-size="15" fill="#CBD5E1"><!--n:headline_short-->2,098,633 sales rows, one set of check numbers for both reports.<!--/n--></text>
 
   <!-- Network mark -->

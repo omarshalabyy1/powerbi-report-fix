@@ -10,9 +10,14 @@ inputs:                              # the files in data/input/ (columns and exa
 
 columns:                             # standard name: the header the client's flat export uses for it
   order_key: Order Key
+  line_number: Line Number           # the line within the order; with the order key it is the fact's grain
   order_date: Order Date
+  delivery_date: Delivery Date
   customer_key: Customer Key
-  country: Country
+  store_key: Store Key
+  currency_code: Currency Code       # the currency the order was placed in
+  exchange_rate: Exchange Rate       # units of that currency per US dollar on the order date
+  country: Country                   # the customer's country (the Country table)
   product_key: Product Key
   product_name: Product Name
   category: Category
@@ -20,6 +25,29 @@ columns:                             # standard name: the header the client's fl
   quantity: Quantity
   net_price: Net Price
   unit_cost: Unit Cost
+
+dimensions:                          # the other attribute columns of each dimension table (standard name: header in the export), optional
+  geography:                         # the place chain: each level is a table (continent, country, state, city); the country comes from `columns`
+    continent: Continent
+    state: State
+    city: City
+  customer:                          # one row per customer; the key comes from `columns`, the place from the city table
+    customer_name: Customer Name
+    gender: Gender
+    age: Age
+    occupation: Occupation
+    company: Company
+  store:                             # one row per store; the key comes from `columns`
+    store: Store
+    store_country: Store Country
+    store_state: Store State
+  brand:                             # one row per brand (surrogate key)
+    brand: Brand
+    manufacturer: Manufacturer
+  product:                           # one row per product; the key and name come from `columns`, the subcategory and brand from their tables
+    color: Color
+
+age_band_edges: [25, 35, 45, 55, 65]   # an age band starts at each edge: Under 25, 25-34, 35-44, 45-54, 55-64, 65+ (the Age Band table)
 
 measurements:                        # Performance Analyzer exports in data/input/: before-<page>.json, after-<page>.json
   pages: [overview, products]        # one per report page; plus before.vpax and after.vpax (docs/measuring.md)

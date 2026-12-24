@@ -1,16 +1,21 @@
+/// Dimension. What was sold: one row per product. Its subcategory, brand and colour are in tables of their own. It has an Unknown member (key -1) for a row whose key is missing.
 table Product
 	lineageTag: 6da838b4-e7b6-5243-8024-af27114ad157
 
+	/// Product: one row per key. Sales and Store Product join to it.
 	column 'Product Key'
 		dataType: int64
 		formatString: 0
 		isHidden
+		isAvailableInMdx: false
+		isKey
 		lineageTag: 9947d852-2407-5889-b6cc-d2ee5bdcc779
 		summarizeBy: none
 		sourceColumn: Product Key
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Full name of the product, with brand, model and colour.
 	column 'Product Name'
 		dataType: string
 		lineageTag: 7d017d4e-08fd-5c76-97d7-df5ad4b9e6c4
@@ -19,19 +24,39 @@ table Product
 
 		annotation SummarizationSetBy = Automatic
 
-	column Category
-		dataType: string
-		lineageTag: 6120597a-7593-547b-9090-ecb9c26e02d6
+	/// Subcategory of the product. Joins to Subcategory[Subcategory Key].
+	column 'Subcategory Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 242e2661-89a9-5140-816f-6ac58a416f11
 		summarizeBy: none
-		sourceColumn: Category
+		sourceColumn: Subcategory Key
 
 		annotation SummarizationSetBy = Automatic
 
-	column Subcategory
-		dataType: string
-		lineageTag: d643455b-8446-548c-be62-591e220f6a63
+	/// Brand of the product. Joins to Brand[Brand Key].
+	column 'Brand Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 9de9b518-92a8-55fd-91b5-343500fd55da
 		summarizeBy: none
-		sourceColumn: Subcategory
+		sourceColumn: Brand Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Colour of the product. Joins to Color[Color Key].
+	column 'Color Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 4e1f6917-2ddc-5c57-9157-f7603b06e062
+		summarizeBy: none
+		sourceColumn: Color Key
 
 		annotation SummarizationSetBy = Automatic
 
@@ -39,10 +64,23 @@ table Product
 		mode: import
 		source =
 				let
-				    Source = #"Sales Flat",
-				    Columns = Table.SelectColumns(Source, {"Product Key", "Product Name", "Category", "Subcategory"}),
-				    Distinct = Table.Distinct(Columns, {"Product Key"})
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "product.csv"),
+				        [Delimiter = ",", Columns = 5, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Product Key", Int64.Type},
+				            {"Product Name", type text},
+				            {"Subcategory Key", Int64.Type},
+				            {"Brand Key", Int64.Type},
+				            {"Color Key", Int64.Type}
+				        },
+				        "en-US"
+				    )
 				in
-				    Distinct
+				    Types
 
 	annotation PBI_ResultType = Table

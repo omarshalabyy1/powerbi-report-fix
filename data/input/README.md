@@ -6,13 +6,18 @@ What the client hands over, in this folder. CSV files here are ignored by git; t
 
 ## 1. The flat export of the fact table (`inputs.flat`)
 
-One CSV (UTF-8, comma-separated, a header row), one row per order line: the export the client's slow report reads, or the same rows pulled from its source. Each header the code reads is set under `columns` in `config/client.yaml` (standard name: the client's header). Extra columns are ignored; only the mapped ones are read. Dates are read as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS`; decimals use a dot.
+One CSV (UTF-8, comma-separated, a header row), one row per order line: the export the client's slow report reads, or the same rows pulled from its source. Each header the code reads is set under `columns` in `config/client.yaml` (standard name: the client's header), and the attribute columns of the dimensions under `dimensions` (continent, state, city, customer name, gender, age, occupation, company, store name, store country, store state, brand, manufacturer, colour; same format). The age bands are cut at `age_band_edges`. Extra columns are ignored; only the mapped ones are read. Dates are read as `YYYY-MM-DD` or `YYYY-MM-DD HH:MM:SS`; decimals use a dot.
 
 | Standard column | Type | Demo header | Demo example |
 |---|---|---|---|
 | order_key | whole number, the same on every line of one order | Order Key | 10000 |
+| line_number | whole number, the line within the order | Line Number | 0 |
 | order_date | date | Order Date | 2015-01-01 |
+| delivery_date | date, on or after the order date | Delivery Date | 2015-01-01 |
 | customer_key | whole number | Customer Key | 947009 |
+| store_key | whole number | Store Key | 400 |
+| currency_code | text, the currency of the order | Currency Code | GBP |
+| exchange_rate | number, units of that currency per US dollar on the order date | Exchange Rate | 0.64155 |
 | country | text, the customer's country | Country | United Kingdom |
 | product_key | whole number | Product Key | 48 |
 | product_name | text, one name per product key | Product Name | WWI 1GB Pulse Smart pen E50 Silver |
@@ -24,7 +29,7 @@ One CSV (UTF-8, comma-separated, a header row), one row per order line: the expo
 
 The demo's file is made by `python data/demo/prepare_data.py` (2.1 million lines, about 800 MB, 35 columns); it is not committed.
 
-The three keys are whole numbers in the fixed report's Power Query (`powerbi/01-power-query.md`); text keys work in the notebook, and the three key types change to `type text` there.
+The keys are whole numbers in the fixed report's Power Query (`powerbi/01-power-query.md`); text keys work in the notebook, and the key types change to `type text` there. A blank text value in a dimension attribute is written as `Unknown`.
 
 ## 2. The client's report
 

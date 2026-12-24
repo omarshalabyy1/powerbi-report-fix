@@ -1,21 +1,90 @@
+/// Dimension. Who bought: one row per customer. Where they live, their job and their age group are in City, Occupation and Age Band. It has an Unknown member (key -1) for a row whose key is missing.
 table Customer
 	lineageTag: 797a73e9-ef62-581b-b507-836d07299bf7
 
+	/// Customer: one row per key. Orders joins to it.
 	column 'Customer Key'
 		dataType: int64
 		formatString: 0
 		isHidden
+		isAvailableInMdx: false
+		isKey
 		lineageTag: ae95d8e7-6a39-5d09-aa55-50890f037e87
 		summarizeBy: none
 		sourceColumn: Customer Key
 
 		annotation SummarizationSetBy = Automatic
 
-	column Country
+	/// Full name of the customer.
+	column 'Customer Name'
 		dataType: string
-		lineageTag: 6f286a7a-181c-5043-b9ad-4a77c23779a4
+		lineageTag: ff81a7e5-5432-549a-9c26-f08c7a948f76
 		summarizeBy: none
-		sourceColumn: Country
+		sourceColumn: Customer Name
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Gender of the customer: female or male.
+	column Gender
+		dataType: string
+		lineageTag: 75fae34c-485c-5985-a87d-33f1413e5c45
+		summarizeBy: none
+		sourceColumn: Gender
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Age of the customer in years.
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: c621c042-50d3-5274-bfae-3ef05c4b2f1d
+		summarizeBy: none
+		sourceColumn: Age
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Company the customer works for; Unknown where the export has none.
+	column Company
+		dataType: string
+		lineageTag: dfb80b4e-f00f-537b-b8c4-1e00487244fb
+		summarizeBy: none
+		sourceColumn: Company
+
+		annotation SummarizationSetBy = Automatic
+
+	/// City where the customer lives. Joins to City[City Key].
+	column 'City Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 1663a3f9-3f62-5157-a6e3-4664bbd22910
+		summarizeBy: none
+		sourceColumn: City Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Job of the customer. Joins to Occupation[Occupation Key].
+	column 'Occupation Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: cd699c8f-acb3-5afd-8c6a-2272e9c4503b
+		summarizeBy: none
+		sourceColumn: Occupation Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Age group of the customer. Joins to Age Band[Age Band Key].
+	column 'Age Band Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: e77222b1-2d2c-5fca-bd3d-780e7f0d323d
+		summarizeBy: none
+		sourceColumn: Age Band Key
 
 		annotation SummarizationSetBy = Automatic
 
@@ -23,10 +92,26 @@ table Customer
 		mode: import
 		source =
 				let
-				    Source = #"Sales Flat",
-				    Columns = Table.SelectColumns(Source, {"Customer Key", "Country"}),
-				    Distinct = Table.Distinct(Columns, {"Customer Key"})
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "customer.csv"),
+				        [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Customer Key", Int64.Type},
+				            {"Customer Name", type text},
+				            {"Gender", type text},
+				            {"Age", Int64.Type},
+				            {"Company", type text},
+				            {"City Key", Int64.Type},
+				            {"Occupation Key", Int64.Type},
+				            {"Age Band Key", Int64.Type}
+				        },
+				        "en-US"
+				    )
 				in
-				    Distinct
+				    Types
 
 	annotation PBI_ResultType = Table

@@ -1,0 +1,106 @@
+/// Header table. One row per order: when it was placed and delivered, by whom, in which store and currency. Sales holds its lines.
+table Orders
+	lineageTag: ff50ea92-8a42-5e5f-afa2-9abe944290ba
+
+	/// Order number. One row per order; Sales joins to it.
+	column 'Order Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		lineageTag: 86ca4431-8489-5148-a2f2-3cd520b89ab5
+		summarizeBy: none
+		sourceColumn: Order Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Day the order was placed. Joins to Date[Date]: the active relationship.
+	column 'Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: f5dc6ad3-3586-5306-9db8-d19c665d22bf
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Day the order was delivered. Joins to Date[Date] through an inactive relationship that Avg Delivery Days switches on.
+	column 'Delivery Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: edf07fe3-f5fa-5fc3-9bc9-7d9440349306
+		summarizeBy: none
+		sourceColumn: Delivery Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Customer who bought. Joins to Customer[Customer Key].
+	column 'Customer Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 0dacffc6-396e-515e-9b54-da691d302683
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Store that sold the order. Joins to Store[Store Key].
+	column 'Store Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 75568bb9-3ecc-5c90-b091-789b843c2762
+		summarizeBy: none
+		sourceColumn: Store Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Currency the order was placed in. Joins to Currency[Currency Key].
+	column 'Currency Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: dc67d8f3-dfcd-5d91-be69-78979fcf58d6
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "orders.csv"),
+				        [Delimiter = ",", Columns = 6, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Order Key", Int64.Type},
+				            {"Order Date", type date},
+				            {"Delivery Date", type date},
+				            {"Customer Key", Int64.Type},
+				            {"Store Key", Int64.Type},
+				            {"Currency Key", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

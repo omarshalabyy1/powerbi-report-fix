@@ -1,0 +1,60 @@
+/// Dimension. One row per age group of customers, cut at the age_band_edges set in config/client.yaml. It has an Unknown member (key -1) for a row whose key is missing.
+table 'Age Band'
+	lineageTag: 3ff4726d-9d8a-50c9-a6f8-e03f5e788e1c
+
+	/// Age band (made by the notebook), 1 for the youngest. Customer joins to it; it is also the sort order of Age Band.
+	column 'Age Band Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isKey
+		lineageTag: 77d91008-ac62-5a74-a6ce-c008e12b2cb2
+		summarizeBy: none
+		sourceColumn: Age Band Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Age group: Under 25, 25-34, 35-44, 45-54, 55-64 or 65+ (the edges are set in config/client.yaml).
+	column 'Age Band'
+		dataType: string
+		lineageTag: 41761d0a-dad1-54bc-8cbf-a0f9231a6bda
+		summarizeBy: none
+		sourceColumn: Age Band
+		sortByColumn: 'Age Band Key'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// First age of the band, in years.
+	column 'Age From'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 97c3ee7c-5947-554f-b56f-b2df050df0f4
+		summarizeBy: none
+		sourceColumn: Age From
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Age Band' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "age_band.csv"),
+				        [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Age Band Key", Int64.Type},
+				            {"Age Band", type text},
+				            {"Age From", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

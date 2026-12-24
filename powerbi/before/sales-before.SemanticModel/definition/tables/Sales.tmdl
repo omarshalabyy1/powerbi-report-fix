@@ -1,10 +1,64 @@
 table Sales
 	lineageTag: 8b89e069-970b-5953-aa2b-f3e43f05ed53
 
+	/// revenue in US dollars, summed from the stored Line Amount column.
+	measure 'Sales Amount' = SUMX ( Sales, Sales[Line Amount] )
+		formatString: \$#,0
+		lineageTag: 0d58629f-7f03-5afc-80e6-35a163567e03
+
+	/// cost in US dollars, summed from the stored Line Cost column.
+	measure 'Total Cost' = SUMX ( Sales, Sales[Line Cost] )
+		formatString: \$#,0
+		lineageTag: f6b8bf8d-5f49-5f24-b106-d14b8f274db2
+
+	/// summed from the stored Line Margin column.
+	measure Margin = SUMX ( Sales, Sales[Line Margin] )
+		formatString: \$#,0
+		lineageTag: c63fb63e-7f1d-5f51-b69e-8fbea561d737
+
+	/// Margin as a share of Sales Amount.
+	measure 'Margin %' = IF ( [Sales Amount] = 0, BLANK (), [Margin] / [Sales Amount] )
+		formatString: 0.0%
+		lineageTag: 0a3ba1bf-9edb-5aeb-82e6-2af35d35296d
+
+	/// number of distinct orders.
+	measure Orders = COUNTROWS ( SUMMARIZE ( Sales, Sales[Order Key] ) )
+		formatString: #,0
+		lineageTag: a236567f-de6b-5935-a6f8-115d3f43ba49
+
+	/// number of distinct customers who bought.
+	measure Customers = COUNTROWS ( SUMMARIZE ( Sales, Sales[Customer Key] ) )
+		formatString: #,0
+		lineageTag: c9ad2ad8-630a-52a1-832d-f1588e80d1f3
+
+	/// Sales Amount per order.
+	measure 'Avg Order Value' = AVERAGEX ( VALUES ( Sales[Order Key] ), [Sales Amount] )
+		formatString: \$#,0.00
+		lineageTag: c7fff031-2e26-5e38-aa9b-8b4193c0fc36
+
+	/// Sales Amount for the same months one year earlier.
+	measure 'Sales PY' =
+			CALCULATE (
+			    [Sales Amount],
+			    FILTER ( ALL ( Sales[Year] ), Sales[Year] = MAX ( Sales[Year] ) - 1 )
+			)
+		formatString: \$#,0
+		lineageTag: 6f9ee7f0-9736-56dd-8964-6994d149aedb
+
+	/// change against the previous year; blank when there is no previous year.
+	measure 'Sales YoY %' = IF ( [Sales PY] = 0, BLANK (), ( [Sales Amount] - [Sales PY] ) / [Sales PY] )
+		formatString: 0.0%
+		lineageTag: ec6122a6-48b4-5ae4-b90d-5a35236d080c
+
+	/// the product's place by Sales Amount among the products in the current filters.
+	measure 'Product Rank' = IF ( ISBLANK ( [Sales Amount] ), BLANK (), RANKX ( ALL ( Sales[Product Name] ), [Sales Amount] ) )
+		formatString: 0
+		lineageTag: 7592a014-a5d7-5777-9f71-9becb1cc0024
+
 	column 'Order Key'
 		dataType: int64
 		lineageTag: 8914889a-1069-5c6b-bce7-7c591aad15a9
-		summarizeBy: sum
+		summarizeBy: count
 		sourceColumn: Order Key
 
 		annotation SummarizationSetBy = Automatic
@@ -19,24 +73,40 @@ table Sales
 
 	column 'Order Date'
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: 13fc6e50-2aac-5262-a3e1-e534b77dc2e2
 		summarizeBy: none
 		sourceColumn: Order Date
 
+		variation Variation
+			isDefault
+			relationship: 2446003a-351d-43ec-90fa-961b35785951
+			defaultHierarchy: LocalDateTable_b8b947d0-8223-43d9-95e5-2f2611d7bb4d.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column 'Delivery Date'
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: 343ddcb2-60a4-53a4-8134-1374851c3ce9
 		summarizeBy: none
 		sourceColumn: Delivery Date
 
+		variation Variation
+			isDefault
+			relationship: fda13dcf-ad44-47b2-b2bb-ad1913bd976c
+			defaultHierarchy: LocalDateTable_cd414eed-0eaf-4a92-a3a2-34d71214fe91.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column 'Customer Key'
 		dataType: int64
 		lineageTag: fcd39412-cc32-50c6-939b-81879e3fef8a
-		summarizeBy: sum
+		summarizeBy: count
 		sourceColumn: Customer Key
 
 		annotation SummarizationSetBy = Automatic
@@ -59,11 +129,19 @@ table Sales
 
 	column Birthday
 		dataType: dateTime
+		formatString: Long Date
 		lineageTag: 8ca7ce87-e31e-5b11-945d-1dcc6fc1c219
 		summarizeBy: none
 		sourceColumn: Birthday
 
+		variation Variation
+			isDefault
+			relationship: ddef8de0-d491-4961-827e-35ca2b87c878
+			defaultHierarchy: LocalDateTable_1c077dd4-84c5-4654-85ec-dd0b18d203ef.'Date Hierarchy'
+
 		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	column Age
 		dataType: int64
@@ -140,7 +218,7 @@ table Sales
 	column 'Store Key'
 		dataType: int64
 		lineageTag: 55fc89a3-bb57-581c-9e3f-2b5c3d502835
-		summarizeBy: sum
+		summarizeBy: count
 		sourceColumn: Store Key
 
 		annotation SummarizationSetBy = Automatic
@@ -172,7 +250,7 @@ table Sales
 	column 'Product Key'
 		dataType: int64
 		lineageTag: e144f2e1-48f4-511d-988b-f682e2a8f17c
-		summarizeBy: sum
+		summarizeBy: count
 		sourceColumn: Product Key
 
 		annotation SummarizationSetBy = Automatic
@@ -309,7 +387,7 @@ table Sales
 		dataType: int64
 		formatString: 0
 		lineageTag: 2f40efa4-bdd5-587c-9b26-d1b19bafdded
-		summarizeBy: none
+		summarizeBy: sum
 
 		annotation SummarizationSetBy = Automatic
 
@@ -325,72 +403,9 @@ table Sales
 		dataType: int64
 		formatString: 0
 		lineageTag: dc5fcc97-fa83-5524-b07b-db312e19e98e
-		summarizeBy: none
+		summarizeBy: sum
 
 		annotation SummarizationSetBy = Automatic
-
-	/// revenue in US dollars, summed from the stored Line Amount column.
-	measure 'Sales Amount' =
-			SUMX ( Sales, Sales[Line Amount] )
-		formatString: \$#,0
-		lineageTag: 0d58629f-7f03-5afc-80e6-35a163567e03
-
-	/// cost in US dollars, summed from the stored Line Cost column.
-	measure 'Total Cost' =
-			SUMX ( Sales, Sales[Line Cost] )
-		formatString: \$#,0
-		lineageTag: f6b8bf8d-5f49-5f24-b106-d14b8f274db2
-
-	/// summed from the stored Line Margin column.
-	measure Margin =
-			SUMX ( Sales, Sales[Line Margin] )
-		formatString: \$#,0
-		lineageTag: c63fb63e-7f1d-5f51-b69e-8fbea561d737
-
-	/// Margin as a share of Sales Amount.
-	measure 'Margin %' =
-			IF ( [Sales Amount] = 0, BLANK (), [Margin] / [Sales Amount] )
-		formatString: 0.0%
-		lineageTag: 0a3ba1bf-9edb-5aeb-82e6-2af35d35296d
-
-	/// number of distinct orders.
-	measure Orders =
-			COUNTROWS ( SUMMARIZE ( Sales, Sales[Order Key] ) )
-		formatString: #,0
-		lineageTag: a236567f-de6b-5935-a6f8-115d3f43ba49
-
-	/// number of distinct customers who bought.
-	measure Customers =
-			COUNTROWS ( SUMMARIZE ( Sales, Sales[Customer Key] ) )
-		formatString: #,0
-		lineageTag: c9ad2ad8-630a-52a1-832d-f1588e80d1f3
-
-	/// Sales Amount per order.
-	measure 'Avg Order Value' =
-			AVERAGEX ( VALUES ( Sales[Order Key] ), [Sales Amount] )
-		formatString: \$#,0.00
-		lineageTag: c7fff031-2e26-5e38-aa9b-8b4193c0fc36
-
-	/// Sales Amount for the same months one year earlier.
-	measure 'Sales PY' =
-			CALCULATE (
-			    [Sales Amount],
-			    FILTER ( ALL ( Sales[Year] ), Sales[Year] = MAX ( Sales[Year] ) - 1 )
-			)
-		formatString: \$#,0
-		lineageTag: 6f9ee7f0-9736-56dd-8964-6994d149aedb
-
-	/// change against the previous year; blank when there is no previous year.
-	measure 'Sales YoY %' =
-			IF ( [Sales PY] = 0, BLANK (), ( [Sales Amount] - [Sales PY] ) / [Sales PY] )
-		formatString: 0.0%
-		lineageTag: ec6122a6-48b4-5ae4-b90d-5a35236d080c
-
-	/// the product's place by Sales Amount among the products in the current filters.
-	measure 'Product Rank' =
-			IF ( ISBLANK ( [Sales Amount] ), BLANK (), RANKX ( ALL ( Sales[Product Name] ), [Sales Amount] ) )
-		formatString: 0
-		lineageTag: 7592a014-a5d7-5777-9f71-9becb1cc0024
 
 	partition Sales = m
 		mode: import
@@ -424,3 +439,4 @@ table Sales
 				    Types
 
 	annotation PBI_ResultType = Table
+

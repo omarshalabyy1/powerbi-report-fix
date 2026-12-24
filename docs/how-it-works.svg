@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 290" width="1000" height="290" role="img" aria-label="How it works: 01 Measure, time every page and visual with Performance Analyzer and DAX Studio; 02 Model, the flat table rebuilt as a star schema with a proper date table; 03 DAX, slow measures rewritten with variables and the right filter context; 04 Check, compare every number before and after: only the speed may change; 05 Hand over, the report, the timings and a note of every change.">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 290" width="1000" height="290" role="img" aria-label="How it works: 01 Measure, time every page and visual with Performance Analyzer and DAX Studio; 02 Model, the flat table rebuilt as a clean model with a proper date table; 03 DAX, slow measures rewritten with variables and the right filter context; 04 Check, compare every number before and after: only the speed may change; 05 Hand over, the report, the timings and a note of every change.">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B1220"/>
@@ -38,7 +38,7 @@
     <text x="252" y="142" class="num" text-anchor="middle">02</text>
     <text x="277" y="143" class="step">Model</text>
     <text x="238" y="180" class="desc">The flat table rebuilt</text>
-    <text x="238" y="199" class="desc">as a star schema with</text>
+    <text x="238" y="199" class="desc">as a clean model with</text>
     <text x="238" y="218" class="desc">a proper date table</text>
   </g>
 

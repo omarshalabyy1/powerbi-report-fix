@@ -1,0 +1,57 @@
+/// Dimension. One row per currency an order can be placed in. It has an Unknown member (key -1) for a row whose key is missing.
+table Currency
+	lineageTag: c80c7ec2-1b2b-574d-aa4e-9add82cdabb4
+
+	/// Currency (made by the notebook). Orders and Exchange Rate join to it.
+	column 'Currency Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		lineageTag: 12d4d141-c780-598a-9713-96ce8bffc19f
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// ISO code of the currency, such as EUR.
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 90a0d80e-8fdf-5693-aaaa-4430543ba11c
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Name of the currency, such as Euro.
+	column 'Currency Name'
+		dataType: string
+		lineageTag: 31e12081-e73a-599a-bd7c-27aee58b2f98
+		summarizeBy: none
+		sourceColumn: Currency Name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Currency = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "currency.csv"),
+				        [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Currency Key", Int64.Type},
+				            {"Currency Code", type text},
+				            {"Currency Name", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

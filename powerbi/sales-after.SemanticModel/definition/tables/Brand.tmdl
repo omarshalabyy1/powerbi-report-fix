@@ -1,0 +1,60 @@
+/// Dimension, second level of the chain Manufacturer, Brand, Product. It has an Unknown member (key -1) for a row whose key is missing.
+table Brand
+	lineageTag: a3d210a1-1f71-5c04-80e0-6a3f5efc15fd
+
+	/// Brand (made by the notebook). Product joins to it.
+	column 'Brand Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		lineageTag: d862dfbc-a180-5254-b273-65cef274335b
+		summarizeBy: none
+		sourceColumn: Brand Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Brand of the product.
+	column Brand
+		dataType: string
+		lineageTag: d8ce585a-46c0-57db-8475-141bdd0a0c92
+		summarizeBy: none
+		sourceColumn: Brand
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Manufacturer of the brand. Joins to Manufacturer[Manufacturer Key].
+	column 'Manufacturer Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: e0a8fc46-92fd-5cc4-a947-03b35852b490
+		summarizeBy: none
+		sourceColumn: Manufacturer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Brand = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "brand.csv"),
+				        [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Brand Key", Int64.Type},
+				            {"Brand", type text},
+				            {"Manufacturer Key", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

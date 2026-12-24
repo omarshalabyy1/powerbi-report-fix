@@ -26,7 +26,7 @@ Think of a phone book. The slow report writes the customer's full address next t
 | Word | What it means here |
 |---|---|
 | **Power BI, Power BI Desktop** | Microsoft's tool for interactive reports. Desktop is the free Windows program where both reports are built and timed. |
-| **Report, page, visual** | A report has pages; a page has visuals (cards, charts, tables). This report has 2 pages, Overview and Products, with 19 visuals in total. |
+| **Report, page, visual** | A report has pages; a page has visuals (cards, charts, tables). The fixed report has 5 pages (Overview, Products, Where, Stores and Currency); the slow report has the first two. |
 | **Card** | A visual that shows one number, like "Sales Amount $318,425,878". The Overview page has six. |
 | **Slicer** | A visual that filters the page, like a drop-down list. This report has three: Year, Country and Category. |
 | **Matrix** | A table visual with rows you can expand, here Category and then Subcategory. |
@@ -34,14 +34,19 @@ Think of a phone book. The slow report writes the customer's full address next t
 | **Order line** | One product on one order. An order for a pen and a computer has 2 order lines. "Sales rows" in the README means order lines. |
 | **CSV** | Comma-separated values: a plain text file of a table, one row per line. |
 | **Power Query** | The part of Power BI that loads and shapes data before the report uses it. Its code language is called **M**; the code blocks in `powerbi/01-power-query.md` are M. |
-| **Staging query** | A query that loads and types the file once but is not loaded into the report itself. Here `Sales Flat`; the Sales, Customer and Product tables are built from it. It belongs to the Silver layer. |
-| **Layers** | The six stages the data passes through, in order. **Bronze layer**: the export as received, `sales_flat.csv`. **Silver layer**: the 11 mapped columns under standard names (`output/sales.csv`), typed by `Sales Flat`. **Gold layer**: business rules; this project has none. **Semantic layer**: the star schema, Sales with Customer, Product and Date. **Analytical layer**: the ten DAX measures. **Reporting layer**: the Overview and Products pages. The slow report skips them all and reads the Bronze layer file as is. |
+| **Staging query** | A query that loads and types a file once but is not loaded into the report itself, so other queries can build from it. The fixed report needs none: every table reads its own file. |
+| **Layers** | The six stages the data passes through, in order. **Bronze layer**: the export as received, `sales_flat.csv`. **Silver layer**: the files the notebook writes for the fixed report, one per table (`output/sales.csv`, `orders.csv` and so on). **Gold layer**: business rules; this project has none. **Semantic layer**: the model, 22 tables around the Sales and Exchange Rate facts. **Analytical layer**: the seventeen DAX measures. **Reporting layer**: the five pages. The slow report skips them all and reads the Bronze layer file as is. |
 | **DAX** | Data Analysis Expressions, the formula language of Power BI. It is used for **measures** and **calculated columns**. |
 | **Measure** | A formula worked out when a visual asks for it, for the current filters. "Sales Amount" for 2023 and for Germany are the same measure with different filters. The report has ten. |
 | **Calculated column** | A DAX formula that adds a column to a table and stores a value on every row. The slow report has six. The fixed report has none. |
 | **Fact table** | The big table of events you add up. Here `Sales`: one row per order line, with quantity, price and cost. |
-| **Dimension table** | A small lookup table that describes the facts, used to filter and group: `Customer`, `Product`, `Date`. |
+| **Dimension table** | A small lookup table that describes the facts, used to filter and group: `Customer`, `City`, `Store`, `Product`, `Currency`, `Date` and the other dimensions of the model. |
 | **Star schema** | One fact table in the middle with dimension tables around it, like a star. The standard shape for Power BI. See [data-model.svg](data-model.svg). |
+| **Normalized dimensions** | A hierarchy or a repeating attribute kept as a table of its own. City, State, Country and Continent are four tables, each pointing to the next; so are Subcategory and Category above Product. More tables, each value stored once. Done on purpose here, with the cost stated in `powerbi/02-model.md`. |
+| **Header and line** | An order has one row in the header table (Orders: dates, customer, store, currency) and one row per line in the fact (Sales: product, quantity, prices). |
+| **Bridge table** | A table that joins two tables that are many-to-many. Store Product lists the store and product pairs that have sold: a store sells many products, a product sells in many stores. |
+| **Inactive relationship** | A second line between two tables that Power BI does not use unless a measure asks. Orders has two dates, so Date is joined twice: the order date is active, the delivery date is inactive, and `Avg Delivery Days` switches it on with `USERELATIONSHIP`. |
+| **Surrogate key, Unknown member** | A surrogate key is a key the notebook makes when the export has none (places, subcategories, brands, colours, currencies and so on): the numbers 1, 2, 3 in the order of the sorted values. Every dimension also has an Unknown member, key -1, for a row whose key is missing; nothing in the demo points at it. |
 | **Grain** | What one row of a table stands for. The grain of Sales is "one order line"; of Product, "one product". |
 | **Key, PK, FK** | A key is a column that identifies something, like `Product Key` 48. A primary key (PK) is unique in its own table: Product has one row per Product Key. A foreign key (FK) in the fact points to it: many Sales rows carry Product Key 48. |
 | **Relationship, 1 to \*** | The line in Power BI that links a fact column to a dimension column. "1 to \*" (one to many): one product row, many sales rows. |
@@ -80,14 +85,14 @@ Run in this order (the commands are in the README's "Run it" section):
 |---|---|---|
 | 0 | `config/client.yaml`, `config.py` | Hold every setting. `config.py` reads them so no file hard-codes a value. |
 | 1 | `data/demo/prepare_data.py` | Demo only, before the Bronze layer. Downloads the data archive, unpacks it, and joins 4 of its tables (sales, customer, store, product) into one flat file, `data/input/sales_flat.csv`. It stops if the joined file has a different row count from the sales table, so no order line is lost. A client hands over their own export instead. The flat file is the Bronze layer: kept as received. |
-| 2 | `python config.py` | Checks the settings and that the flat file exists and has the 11 columns mapped under `columns`. Prints `config and input file OK`. |
-| 3 | `analysis/analysis.ipynb` | Silver layer. Reads the 11 mapped columns into DuckDB. Works out, in SQL, every number each page must show. Writes `output/sales.csv` (the 11 columns the fixed report reads), `powerbi/06-checks.md` (the numbers to check) and `output/numbers.json` (every number, for the README). |
+| 2 | `python config.py` | Checks the settings and that the flat file exists and has every column mapped under `columns` and `dimensions`. Prints `config and input file OK`. |
+| 3 | `analysis/analysis.ipynb` | Silver layer. Reads the mapped columns into DuckDB. Works out, in SQL, every number each page must show. Writes one file per table of the fixed model (twenty files: the facts `sales` and `exchange_rate`, the header `orders`, the bridge `store_product` and the dimensions, one row per key, uniqueness checked, each dimension with an Unknown member), reads them back and checks every key, every date and that joining them gives the export's totals, writes `powerbi/06-checks.md` (the numbers to check) and `output/numbers.json` (every number, for the README). |
 | 4 | `theme.py` | Writes the Power BI theme from the colours in `client.yaml`. |
 | 5 | `data/demo/publish.py` | Demo only. Copies the numbers from `output/numbers.json` into the README, the diagrams and the portfolio card. |
 | 6 | `powerbi/08-build-checklist.md` | Click-by-click build of both reports: first the slow one (`powerbi/before/`), then the fixed one (`powerbi/`), checking the numbers from `06-checks.md` at each step. |
 | 7 | `docs/measuring.md`, `measure.py` | How each report is timed, and the code that reads the timing files. After timing, rerun the notebook and `publish.py`, and the before and after numbers land in the README. Not done yet. |
 
-The two reports read different files on purpose. The slow report reads `sales_flat.csv` as it is, all 35 columns, like a client's real slow report would. The fixed report reads `output/sales.csv`, only the 11 columns any visual needs.
+The two reports read different files on purpose. The slow report reads `sales_flat.csv` as it is, all 35 columns, like a client's real slow report would. The fixed report reads twenty small files, one per table, only the columns a visual, a measure or a relationship needs.
 
 ### One order, traced through both reports
 
@@ -100,7 +105,7 @@ A real order from the flat file: order `10000`, placed on 1 Jan 2015 by customer
 
 1. **In the flat file** each of the 2 lines has all 35 columns. The customer's name, birthday, job, company, street, city, state, zip code, country and continent, the store's name and location, and the product's code, maker, brand and colour are written on both lines. Across the whole file, every customer and product detail is repeated on every one of the 2,098,633 lines.
 2. **In the slow report** the six calculated columns add six more values to each line. Line 0 gets `Line Amount` 1 × 98.967 = 98.967, `Line Cost` 57.3375, `Line Margin` 41.6295, `Year` 2015, `Month` Jan, `Month Number` 1. These are stored, on every line, in memory.
-3. **In the fixed report** each line keeps 7 columns in Sales: `Order Key` 10000, `Order Date` 2015-01-01, `Customer Key` 947009, `Product Key` 48 (or 460), `Quantity` 1, `Net Price`, `Unit Cost`. "United Kingdom" is stored once, on customer 947009's row in Customer. The pen's name, Audio and Recording Pen are stored once, on product 48's row in Product. 1 Jan 2015 is one row in Date, with Year 2015, Month Number 1, Month Jan.
+3. **In the fixed report** each line keeps 6 columns in Sales: `Order Key` 10000, `Line Number` 0 (or 1), `Product Key` 48 (or 460), `Quantity` 1, `Net Price`, `Unit Cost`. The rest of the order is one row in Orders: placed and delivered on 2015-01-01, customer 947009, store 400, in pounds. "United Kingdom" is stored once, in Country, reached through customer 947009's city (Rottal) and its state (Angus). The pen's name is stored once, on product 48's row in Product; Silver is one row in Color, Recording Pen one row in Subcategory, Audio one row in Category, Wide World Importers one row each in Brand and Manufacturer. The pound's rate that day (0.64155 per dollar) is one row in Exchange Rate. 1 Jan 2015 is one row in Date, with Year 2015, Month Number 1, Month Jan.
 4. **The measures** give the same answer in both reports, for this order alone:
    - Sales Amount = 1 × 98.967 + 1 × 659.78 = 758.747
    - Total Cost = 57.3375 + 382.25 = 439.5875
@@ -131,9 +136,9 @@ The notebook ([`analysis/analysis.ipynb`](../analysis/analysis.ipynb)) prints th
 | **2,098,633 sales rows** | Every order line in the export. Both reports hold all of them. | Count of rows in the flat file. `prepare_data.py` also checks it equals the rows of the source sales table. | notebook cell 1 (`sales_rows`) |
 | **2.1 million** | The same 2,098,633, rounded to one decimal. | 2,098,633 ÷ 1,000,000 = 2.1. | notebook cell 14 |
 | **35-column flat table** | The slow report's one table: every column of the export. | Count of columns in the flat file's header. | notebook cell 1 (`flat_columns`); the list is in `prepare_data.py` |
-| **7 columns** in the Sales fact | What the fixed fact keeps: Order Key, Order Date, Customer Key, Product Key, and 3 numbers (Quantity, Net Price, Unit Cost). | Counted from the `Sales` query. | `powerbi/01-power-query.md` |
+| **6 columns** in the Sales fact | What the fixed fact keeps: Order Key, Line Number, Product Key, and 3 numbers (Quantity, Net Price, Unit Cost). | Counted from the `Sales` query. | `powerbi/01-power-query.md` |
 | **159,695 orders in 2023** | The orders the slow Avg Order Value loops over on the default page. | Count of different order keys with an order date in 2023. | notebook cell 3 (`Orders`) |
-| **ten measures** | Sales Amount, Total Cost, Margin, Margin %, Orders, Customers, Avg Order Value, Sales PY, Sales YoY %, Product Rank. | Counted in the file. | `powerbi/03-measures.dax` |
+| **seventeen measures** | Sales Amount, Total Cost, Margin, Margin %, Orders, Customers, Avg Order Value, Sales PY, Sales YoY %, Avg Delivery Days, Product Rank, All Products, Products Carried, Products Missing, Store Coverage %, Stores Carrying, Avg Exchange Rate. | Counted in the file. | `powerbi/03-measures.dax` |
 | **$318,425,878 of sales in 2023** | The Sales Amount card with Year 2023 picked. | Sum of Quantity × Net Price for order lines dated 2023, rounded to the dollar. The exact sum is $318,425,877.52. | notebook cell 3 |
 | **down 28.4% on 2022** | The Sales YoY % card: 2023 against 2022. | (318,425,878 − 444,516,719) ÷ 444,516,719 = −28.4%. $444,516,719 is 2022's Sales Amount, the Sales PY. | notebook cell 3 (`Sales YoY %`, `Sales PY`) |
 | **56.0% margin** | The Margin % card for 2023. | (Sales − cost) ÷ Sales, with cost = Quantity × Unit Cost. Exactly 55.96%, shown to one decimal. | notebook cell 3 |
@@ -144,9 +149,9 @@ These shape numbers are counted from the build files of each report. Once the `.
 
 | Number | What it means | How it is worked out | Where |
 |---|---|---|---|
-| **1 table → 4** | Before: one flat table. After: Sales, Customer, Product and Date. | Counted from the queries and the Date table. | `powerbi/before/02-model.md`, `powerbi/02-model.md` |
+| **1 table → 22** | Before: one flat table. After: 22 tables: two facts (Sales, Exchange Rate), a header (Orders), a bridge (Store Product), 17 dimensions and `_Measures`. | Counted in `powerbi/02-model.md`. | `powerbi/before/02-model.md`, `powerbi/02-model.md` |
 | **41 columns** | Before: the 35 loaded columns plus the 6 calculated columns. | 35 + 6 = 41. | `powerbi/before/01-power-query.md`, `powerbi/before/03-measures.dax` |
-| **17 columns** | After: Sales 7, Date 4 (Date, Year, Month Number, Month), Product 4 (key, name, category, subcategory), Customer 2 (key, country). | 7 + 4 + 4 + 2 = 17. | `powerbi/01-power-query.md`, `powerbi/02-model.md` |
+| **35 → 6 columns** in the fact | The big table the report scans is much narrower. The model as a whole has more columns than the flat table, because the dimensions are small tables of their own: the old "41 → 17 columns" claim no longer holds. | Count of the Sales columns in `powerbi/01-power-query.md`. | `powerbi/01-power-query.md`, `powerbi/02-model.md` |
 | **6 → 0 calculated columns** | Line Amount, Line Cost, Line Margin, Year, Month, Month Number. The fixed report computes amounts inside the measures and takes Year and Month from the Date table. | Counted in the files. | `powerbi/before/03-measures.dax` |
 | **3 → 0 hidden date tables** | Auto date/time builds one for each date column in the slow table: Order Date, Delivery Date and Birthday. The fixed report turns it off. | 3 date-typed columns in the slow query. | `powerbi/before/01-power-query.md` |
 | **Numbers on the pages: must match** | Both reports must show the numbers in `06-checks.md`. | Written by the notebook from SQL. Each build step in `08-build-checklist.md` checks them. | `powerbi/06-checks.md` |
@@ -210,7 +215,7 @@ The full list is in [06-checks.md](../powerbi/06-checks.md). The ones you meet i
 | **Computers $113,112,204 · −36.1% · 56.2%** | The biggest category in 2023. | notebook cells 6 and 8 |
 | **2,517 products** | Rows in the Products table: every product sold in 2023. | notebook cell 7 |
 | **Adventure Works 52" LCD HDTV X590 White, $2,317,817** | The best-selling product in 2023, Product Rank 1. | notebook cell 7 |
-| **88,063 · 2,517 · 3,653** | Rows in Customer, Product and Date in the fixed report. | notebook cells 1 and 14 |
+| **Rows of the 22 tables** | The row count of every table in Table view, each dimension counting its Unknown member. | notebook cell 13 (`numbers.json`, keys `rows_...`) |
 | **0** checked cells with no sales | See the last point below. | notebook cell 9 |
 
 ### The diagrams
@@ -221,15 +226,18 @@ The full list is in [06-checks.md](../powerbi/06-checks.md). The ones you meet i
 | **Six layers** | data-flow.svg | Bronze, Silver, Gold, Semantic, Analytical and Reporting layer, left to right. The Gold layer has no step here. The dashed line is the slow report, which reads the Bronze layer file as is. The grey strip is the check numbers: a check, not a layer. |
 | **4 CSV files** | data-flow.svg | The 4 source tables `prepare_data.py` joins: sales, customer, store, product. |
 | **2,098,633 rows, 35 columns, 801 MB** | data-flow.svg, data-model.svg, header.svg | The flat file, as above. |
-| **11 mapped columns** | data-flow.svg | The columns listed under `columns` in `config/client.yaml`. The notebook reads only these. |
-| **2,098,633 rows, 11 columns** | data-flow.svg | `output/sales.csv`: the same lines, the 11 columns only. |
+| **Mapped columns** | data-flow.svg | The columns listed under `columns` and `dimensions` in `config/client.yaml`. (The older diagram says 11.) |
+| **2,098,633 rows, 6 columns** | data-flow.svg | `output/sales.csv`: the same lines, the fact's 6 columns only. (The older diagram says 11.) |
 | **6, 3** | data-flow.svg, before-after.svg | Calculated columns and hidden date tables in the slow report. |
-| **88,063 rows** | data-flow.svg, data-model.svg | Customer: one row per customer who bought. Built from the `Sales Flat` query (Silver layer), not from the fact. |
-| **2,517 rows** | data-flow.svg, data-model.svg | Product: one row per product. |
+| **88,064 rows** | data-flow.svg, data-model.svg | Customer: one row per customer who bought (88,063) plus the Unknown member, with name, gender, age, company and keys to City, Occupation and Age Band. Read from `output/customer.csv`, not de-duplicated from the fact. |
+| **34,772 rows** | data-model.svg | City: one row per city of a state (34,771) plus the Unknown member; `output/city.csv`. |
+| **73 rows** | data-model.svg | Store: one row per store (72) plus the Unknown member. `output/store.csv`. |
+| **2,518 rows** | data-flow.svg, data-model.svg | Product: one row per product (2,517) plus the Unknown member, with keys to Subcategory, Brand and Color. Read from `output/product.csv`. |
+| **33 · 9 · 16 rows** | data-model.svg | Subcategory, Category and Brand, one file each (32, 8 and 15 plus the Unknown member). |
 | **3,653 days** | data-flow.svg, data-model.svg | Date: every day from 1 Jan 2015 to 31 Dec 2024 (10 years, 3 of them leap years: 3,650 + 3). |
-| **41 → 17 columns** | data-model.svg, before-after.svg | As in the results table. |
+| **41 columns** | data-model.svg, before-after.svg | The slow report's columns, 35 + 6. (before-after.svg still says 17 for the fixed one: stale.) |
 | **35 + 6 calculated** | data-model.svg, before-after.svg | The 41 before columns. |
-| **7 columns** | before-after.svg | The Sales fact after the fix. |
+| **7 columns** | before-after.svg | The Sales fact after the fix: now 10 (stale). |
 | **2.1 million** | before-after.svg | Order lines, rounded. |
 | **1 and \*** | data-model.svg, before-after.svg | One dimension row to many Sales rows. |
 
@@ -248,7 +256,7 @@ The full list is in [06-checks.md](../powerbi/06-checks.md). The ones you meet i
 
 - **A report people open again.** The point of the fix is speed, so people stop exporting to Excel. How much faster is still to be measured; until then, the README shows the shape of the change and no speed claim.
 - **Nobody has to re-learn the numbers.** Every card, chart and table must show what it showed before, checked against SQL. If the numbers moved, people would stop trusting the faster report too.
-- **A model the next person can read.** Four named tables, ten measures in display folders, no hidden tables and no stored helper columns. Changing a measure means changing one formula.
+- **A model the next person can read.** Twenty-two named tables, seventeen measures in display folders, no hidden tables and no stored helper columns. Changing a measure means changing one formula.
 - **The same method works on a client's report.** Their export goes in `data/input/`, their column names go in `client.yaml`, and their own report is timed before anything changes.
 
 What the demo numbers say about sales (the data is generated, see Data in the README, so this is practice, not a real business):
@@ -286,7 +294,7 @@ The notebook works out every number each page must show in plain SQL, straight f
 Same laptop, same slicers, report opened fresh, cache cleared in DAX Studio before each page, Performance Analyzer timing every visual. Page time runs from the first visual starting to the last one finishing. Model size comes from DAX Studio's `.vpax` export. Each page is timed once, so I treat a few tenths of a second as noise.
 
 **Why build the star in Power Query and not in a database?**
-The client only has the flat export, so the star is rebuilt from it inside Power BI: one staging query reads the file once, and Sales, Customer and Product are built from it. With a client database, the same tables could be views there instead.
+The client only has the flat export, so the star is rebuilt from it before Power BI: the notebook writes one file for the fact and one per dimension, and each Power Query table reads its own file. With a client database, the same tables could be views there instead.
 
 **How would you do this for a client?**
 Measure their report first, as it is, with the same method. Put their export in `data/input/`, map their column names in `config/client.yaml`, run the notebook for the check numbers, rebuild with the checklist, then measure again. No code changes.
@@ -298,4 +306,4 @@ Measure their report first, as it is, with the same method. Put their export in 
 - Each page is timed once, on one laptop. Small differences are noise.
 - The data is generated (see Data in the README), so the sales trends do not describe a real company.
 - The slow report's previous-year measure only matches where every checked cell has sales in the selected year. That count is 0 here; a client's data must be checked again.
-- The Customer table only knows customers who bought and their country, because it is built from the sales export.
+- The Customer and the place tables (City, State, Country, Continent) only know customers who bought and the places they live, because they are built from the sales export.

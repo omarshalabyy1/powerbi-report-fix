@@ -1,0 +1,15 @@
+relationship 2446003a-351d-43ec-90fa-961b35785951
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales.'Order Date'
+	toColumn: LocalDateTable_b8b947d0-8223-43d9-95e5-2f2611d7bb4d.Date
+
+relationship fda13dcf-ad44-47b2-b2bb-ad1913bd976c
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales.'Delivery Date'
+	toColumn: LocalDateTable_cd414eed-0eaf-4a92-a3a2-34d71214fe91.Date
+
+relationship ddef8de0-d491-4961-827e-35ca2b87c878
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Sales.Birthday
+	toColumn: LocalDateTable_1c077dd4-84c5-4654-85ec-dd0b18d203ef.Date
+

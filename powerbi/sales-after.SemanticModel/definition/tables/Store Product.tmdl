@@ -1,0 +1,49 @@
+/// Bridge table. One row per store and product pair that has sold, at any time: the many-to-many between stores and products, used for coverage. It filters one way only: Store and Product filter it.
+table 'Store Product'
+	lineageTag: 11650765-99db-500f-9bbd-bd35c5486f0f
+
+	/// Store of the pair. Joins to Store[Store Key].
+	column 'Store Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 0c9cb5bf-c089-53c3-9bcd-4c17504be6bc
+		summarizeBy: none
+		sourceColumn: Store Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Product of the pair. Joins to Product[Product Key].
+	column 'Product Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: fc7411b0-2619-5c33-b564-5aff3d9d5ec5
+		summarizeBy: none
+		sourceColumn: Product Key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Store Product' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "store_product.csv"),
+				        [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Store Key", Int64.Type},
+				            {"Product Key", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

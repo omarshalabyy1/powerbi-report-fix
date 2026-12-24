@@ -7,112 +7,112 @@
   "width": 1280,
   "visualInteractions": [
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-card-sales-amount",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-card-sales-yoy",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
-      "target": "p1-card-margin",
-      "type": "DataFilter"
-    },
-    {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-card-orders",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-card-avg-order-value",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-card-customers",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
-      "target": "p1-category-bars",
+      "source": "p1-trend-chart",
+      "target": "p1-category-treemap",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-country-bars",
       "type": "DataFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
+      "target": "p1-margin-card",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-trend-chart",
       "target": "p1-year",
       "type": "NoFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-country",
       "type": "NoFilter"
     },
     {
-      "source": "p1-month-chart",
+      "source": "p1-trend-chart",
       "target": "p1-category",
       "type": "NoFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-card-sales-amount",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-card-sales-yoy",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
-      "target": "p1-card-margin",
-      "type": "DataFilter"
-    },
-    {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-card-orders",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-card-avg-order-value",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-card-customers",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
-      "target": "p1-month-chart",
+      "source": "p1-category-treemap",
+      "target": "p1-trend-chart",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-country-bars",
       "type": "DataFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
+      "target": "p1-margin-card",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-category-treemap",
       "target": "p1-year",
       "type": "NoFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-country",
       "type": "NoFilter"
     },
     {
-      "source": "p1-category-bars",
+      "source": "p1-category-treemap",
       "target": "p1-category",
       "type": "NoFilter"
     },
@@ -124,11 +124,6 @@
     {
       "source": "p1-country-bars",
       "target": "p1-card-sales-yoy",
-      "type": "DataFilter"
-    },
-    {
-      "source": "p1-country-bars",
-      "target": "p1-card-margin",
       "type": "DataFilter"
     },
     {
@@ -148,12 +143,17 @@
     },
     {
       "source": "p1-country-bars",
-      "target": "p1-month-chart",
+      "target": "p1-trend-chart",
       "type": "DataFilter"
     },
     {
       "source": "p1-country-bars",
-      "target": "p1-category-bars",
+      "target": "p1-category-treemap",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p1-country-bars",
+      "target": "p1-margin-card",
       "type": "DataFilter"
     },
     {
@@ -171,5 +171,71 @@
       "target": "p1-category",
       "type": "NoFilter"
     }
-  ]
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_overview.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_overview.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
 }

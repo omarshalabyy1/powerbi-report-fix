@@ -1,0 +1,136 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "currency",
+  "displayName": "Currency",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "visualInteractions": [
+    {
+      "source": "p5-rate-trend",
+      "target": "p5-orders-bars",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p5-rate-trend",
+      "target": "p5-currency-table",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p5-rate-trend",
+      "target": "p5-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5-rate-trend",
+      "target": "p5-currency-code",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5-orders-bars",
+      "target": "p5-rate-trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p5-orders-bars",
+      "target": "p5-currency-table",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p5-orders-bars",
+      "target": "p5-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5-orders-bars",
+      "target": "p5-currency-code",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5-currency-table",
+      "target": "p5-rate-trend",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p5-currency-table",
+      "target": "p5-orders-bars",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p5-currency-table",
+      "target": "p5-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p5-currency-table",
+      "target": "p5-currency-code",
+      "type": "NoFilter"
+    }
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_after_currency.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_after_currency.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

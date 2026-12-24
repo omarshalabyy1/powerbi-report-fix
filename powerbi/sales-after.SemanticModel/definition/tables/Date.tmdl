@@ -1,11 +1,14 @@
+/// Dimension. When: one row per calendar day, marked as the date table. Orders join on the order date (active) and on the delivery date (inactive, switched on by Avg Delivery Days); Exchange Rate joins on its date. All time comparisons (previous year) run on it.
 table Date
 	dataCategory: Time
 	lineageTag: c1eac141-fc60-5427-b547-6d075172649f
 
+	/// Calendar day. One row per day, marked as the date table.
 	column Date
 		dataType: dateTime
 		formatString: yyyy-mm-dd
 		isKey
+		displayFolder: Calendar
 		lineageTag: 96cfc346-b03f-5b3b-9b7d-0ebeadf1a113
 		summarizeBy: none
 		isNameInferred
@@ -13,9 +16,13 @@ table Date
 
 		annotation SummarizationSetBy = Automatic
 
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar year.
 	column Year
 		dataType: int64
 		formatString: 0
+		displayFolder: Calendar
 		lineageTag: 6f3335ae-1351-58da-a8e4-8df1c3c472c1
 		summarizeBy: none
 		isNameInferred
@@ -23,6 +30,18 @@ table Date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Calendar quarter: Q1 to Q4.
+	column Quarter
+		dataType: string
+		displayFolder: Calendar
+		lineageTag: 0cceb5b1-cfaa-5d86-aa0c-52791dc9175c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Month of the year, 1 to 12: the sort order of Month.
 	column 'Month Number'
 		dataType: int64
 		formatString: 0
@@ -34,8 +53,10 @@ table Date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Month name, abbreviated (Jan to Dec); sorted by month number.
 	column Month
 		dataType: string
+		displayFolder: Calendar
 		lineageTag: 260b35d4-19cf-5267-aded-cf39eed524b6
 		summarizeBy: none
 		isNameInferred
@@ -44,12 +65,46 @@ table Date
 
 		annotation SummarizationSetBy = Automatic
 
+	/// Year and month as 2023-01; sorts in calendar order.
+	column 'Year Month'
+		dataType: string
+		displayFolder: Calendar
+		lineageTag: f454fcb4-8b81-5e03-89de-6767af1c78b4
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Drill from year to quarter, month and day.
+	hierarchy 'Date Hierarchy'
+		displayFolder: Calendar
+		lineageTag: 844964df-bba2-5bb1-a611-0aa0126ce57e
+
+		level Year
+			lineageTag: 12175e40-2eae-5b38-a791-0a9dffa9a8d6
+			column: Year
+
+		level Quarter
+			lineageTag: d5a3b9a5-e9d9-5778-985e-8c2e287471ab
+			column: Quarter
+
+		level Month
+			lineageTag: 562bf7cc-fe44-5ff6-a431-e1dcf0c3031f
+			column: Month
+
+		level Date
+			lineageTag: 1fd96ac7-9550-53fa-850b-ccb60046591d
+			column: Date
+
 	partition Date = calculated
 		mode: import
 		source =
 				ADDCOLUMNS (
 				    CALENDAR ( DATE ( 2015, 1, 1 ), DATE ( 2024, 12, 31 ) ),
 				    "Year", YEAR ( [Date] ),
+				    "Quarter", "Q" & QUARTER ( [Date] ),
 				    "Month Number", MONTH ( [Date] ),
-				    "Month", FORMAT ( [Date], "mmm" )
+				    "Month", FORMAT ( [Date], "mmm" ),
+				    "Year Month", FORMAT ( [Date], "yyyy-mm" )
 				)

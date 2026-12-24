@@ -1,0 +1,61 @@
+/// Dimension, second level of the place chain: one row per country where customers live. It has an Unknown member (key -1) for a row whose key is missing.
+table Country
+	lineageTag: fa5475a3-7fcc-5746-8559-9e4570f2e76a
+
+	/// Country (made by the notebook). State joins to it.
+	column 'Country Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		lineageTag: 929ac263-62ff-5717-8fee-6a0d38b300c2
+		summarizeBy: none
+		sourceColumn: Country Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Country where customers live.
+	column Country
+		dataType: string
+		dataCategory: Country
+		lineageTag: 9962ba77-f5a5-521f-96ea-5cf06d93bc63
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Continent of the country. Joins to Continent[Continent Key].
+	column 'Continent Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: d3a561cb-e012-5543-9192-fa070ee5c247
+		summarizeBy: none
+		sourceColumn: Continent Key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Country = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "country.csv"),
+				        [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Country Key", Int64.Type},
+				            {"Country", type text},
+				            {"Continent Key", Int64.Type}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

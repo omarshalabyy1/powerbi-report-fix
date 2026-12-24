@@ -40,6 +40,31 @@
           "name": "ReportFixTheme.json",
           "path": "ReportFixTheme.json",
           "type": "CustomTheme"
+        },
+        {
+          "name": "bg_after_overview.png",
+          "path": "bg_after_overview.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_after_products.png",
+          "path": "bg_after_products.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_after_where.png",
+          "path": "bg_after_where.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_after_stores.png",
+          "path": "bg_after_stores.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_after_currency.png",
+          "path": "bg_after_currency.png",
+          "type": "Image"
         }
       ]
     }

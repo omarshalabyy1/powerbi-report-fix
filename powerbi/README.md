@@ -2,7 +2,7 @@
 
 Two reports with the same two pages and the same numbers. The **slow report** (`before/`) is one flat table with the habits that make reports slow. The **fixed report** (this folder) is the same report rebuilt as a star schema with a date table and clean DAX.
 
-In the six layers, the fixed report's `Sales Flat` query is the Silver layer, the star schema (`01-power-query.md`, `02-model.md`) is the Semantic layer, the measures (`03-measures.dax`) are the Analytical layer and the pages (`04-pages.md`) are the Reporting layer. The slow report reads the Bronze layer file as is.
+In the six layers, the files the notebook writes for the fixed report (`output/sales.csv` and one per table) are the Silver layer, the 22-table model (`01-power-query.md`, `02-model.md`) is the Semantic layer, the measures (`03-measures.dax`) are the Analytical layer and the pages (`04-pages.md`) are the Reporting layer. The slow report reads the Bronze layer file as is.
 
 ## What the report answers
 
@@ -23,9 +23,9 @@ Start with [08-build-checklist.md](08-build-checklist.md): it walks both reports
 
 | File | Slow report (`before/`) | Fixed report (this folder) |
 |---|---|---|
-| Power Query | [before/01-power-query.md](before/01-power-query.md): one query, all 35 columns, Auto date/time on | [01-power-query.md](01-power-query.md): parameter, staging query, Sales, Customer, Product |
-| Model | [before/02-model.md](before/02-model.md): one table, six calculated columns, why each choice is slow | [02-model.md](02-model.md): Date table, formats, relationships, hidden columns, display folders, why each choice |
-| DAX | [before/03-measures.dax](before/03-measures.dax): six calculated columns, ten slow measures | [03-measures.dax](03-measures.dax): ten measures, no calculated columns |
+| Power Query | [before/01-power-query.md](before/01-power-query.md): one query, all 35 columns, Auto date/time on | [01-power-query.md](01-power-query.md): parameter and one query per table (twenty files) |
+| Model | [before/02-model.md](before/02-model.md): one table, six calculated columns, why each choice is slow | [02-model.md](02-model.md): grain of each fact, the 22 tables, the 23 relationships, Date table, hidden columns, display folders, why each choice |
+| DAX | [before/03-measures.dax](before/03-measures.dax): six calculated columns, ten slow measures | [03-measures.dax](03-measures.dax): seventeen measures, no calculated columns |
 | Pages | [04-pages.md](04-pages.md) with the Sales fields from [before/README.md](before/README.md) | [04-pages.md](04-pages.md): 2 pages, 19 visuals, position, wells and format of each |
 | Theme | [05-theme.json](05-theme.json) | [05-theme.json](05-theme.json): View > Themes > Browse for themes |
 | Checks | [06-checks.md](06-checks.md) | [06-checks.md](06-checks.md): every number each page must show, written by the notebook |

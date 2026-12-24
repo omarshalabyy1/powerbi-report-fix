@@ -1,0 +1,48 @@
+/// Dimension. The country of a store: one row per country that has a store, plus Online. A table of its own, not Country, so a country filter cannot reach Orders by two paths. It has an Unknown member (key -1) for a row whose key is missing.
+table 'Store Country'
+	lineageTag: 898c6d51-4c87-5b53-b68d-89630280056e
+
+	/// Store country (made by the notebook). Store joins to it.
+	column 'Store Country Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		isKey
+		lineageTag: 28f1c56f-e35e-5001-a335-6924454a68b8
+		summarizeBy: none
+		sourceColumn: Store Country Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Country where the store is; Online for the online store.
+	column 'Store Country'
+		dataType: string
+		dataCategory: Country
+		lineageTag: dafc77bd-f572-58b3-a71d-ee1cdc8bdfb0
+		summarizeBy: none
+		sourceColumn: Store Country
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Store Country' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "store_country.csv"),
+				        [Delimiter = ",", Columns = 2, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Store Country Key", Int64.Type},
+				            {"Store Country", type text}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table

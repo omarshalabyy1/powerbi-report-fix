@@ -1,5 +1,5 @@
 // Fixed report: every measure, grouped by display folder.
-// Create each one on the Sales table: Table tools > New measure, paste from the name to the end of the expression.
+// Create each one on the _Measures table (02-model.md): Table tools > New measure, paste from the name to the end of the expression.
 // Then set its format string (Measure tools > Format > Custom) and its display folder (Model view > Properties).
 // Amount formats start with client.currency from config/client.yaml, in quotes: a label EGP gives "EGP "#,0.
 //
@@ -8,7 +8,13 @@
 //   Overview charts:     Sales Amount, Sales PY
 //   Products table:      Sales Amount, Sales PY, Sales YoY %, Margin %, Customers, Product Rank
 //   Products matrix:     Sales Amount, Sales YoY %, Margin %
-//   Helpers (no visual): Total Cost, Margin
+//   Where (page 3):      Sales Amount, Sales YoY %, Customers
+//   Stores (page 4):     Sales Amount, Orders, Avg Delivery Days, Products Carried, Store Coverage %, Stores Carrying
+//   Currency (page 5):   Avg Exchange Rate, Orders, Sales Amount
+//   Helpers (no visual): Total Cost, Margin, All Products, Products Missing
+//
+// The facts are Sales (order line) and Exchange Rate; Orders is the header of Sales. Orders filters Sales, never the other way, so a
+// measure that counts something on Orders under a filter on Sales (Customers) says so with CROSSFILTER.
 
 // ===== Display folder: Sales =====
 
@@ -40,10 +46,13 @@ DIVIDE ( [Margin], [Sales Amount] )
 Orders =
 DISTINCTCOUNT ( Sales[Order Key] )
 
-// Customers: number of distinct customers who bought.
+// Customers: number of distinct customers who bought. Sales filters Orders inside the measure, so a product or category filter counts only the customers who bought it.
 // Format: #,0
 Customers =
-DISTINCTCOUNT ( Sales[Customer Key] )
+CALCULATE (
+    DISTINCTCOUNT ( Orders[Customer Key] ),
+    CROSSFILTER ( Orders[Order Key], Sales[Order Key], BOTH )
+)
 
 // Avg Order Value: Sales Amount per order. One division, no iteration over orders.
 // Format: client.currency + #,0.00
@@ -53,10 +62,18 @@ DIVIDE ( [Sales Amount], [Orders] )
 
 // ===== Display folder: Time =====
 
-// Sales PY: Sales Amount for the same dates one year earlier, through the marked Date table.
+// Sales PY: Sales Amount for the same dates one year earlier, through the marked Date table. Stops at the last date with sales, so an incomplete year is compared like with like.
 // Format: client.currency + #,0
 Sales PY =
-CALCULATE ( [Sales Amount], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+VAR LastSale =
+    CALCULATE ( MAX ( Orders[Order Date] ), REMOVEFILTERS () )
+RETURN
+    CALCULATE (
+        [Sales Amount],
+        SAMEPERIODLASTYEAR (
+            FILTER ( VALUES ( 'Date'[Date] ), 'Date'[Date] <= LastSale )
+        )
+    )
 
 // Sales YoY %: change against the previous year; blank when there is no previous year.
 // Format: 0.0%
@@ -70,6 +87,17 @@ RETURN
     )
 
 
+// ===== Display folder: Delivery =====
+
+// Avg Delivery Days: average days from order to delivery per order, for the orders delivered in the period. Ignores product filters. Uses the inactive Delivery Date relationship (USERELATIONSHIP).
+// Format: 0.0
+Avg Delivery Days =
+CALCULATE (
+    AVERAGEX ( Orders, Orders[Delivery Date] - Orders[Order Date] ),
+    USERELATIONSHIP ( Orders[Delivery Date], 'Date'[Date] )
+)
+
+
 // ===== Display folder: Rank =====
 
 // Product Rank: the product's place by Sales Amount among the products in the current filters; ties share a rank.
@@ -81,3 +109,44 @@ RETURN
         NOT ISBLANK ( CurrentSales ),
         RANKX ( ALL ( Product[Product Name] ), [Sales Amount], CurrentSales )
     )
+
+
+// ===== Display folder: Coverage =====
+// The Store Product bridge holds the store and product pairs that have sold at any time, so these measures ignore the Year slicer.
+// Store and Product filter the bridge, never the other way: no bidirectional relationship.
+
+// All Products: number of products in the current filters (the Unknown member does not count).
+// Format: #,0
+All Products =
+CALCULATE ( COUNTROWS ( Product ), Product[Product Key] <> -1 )
+
+// Products Carried: number of different products that have ever sold in the selected stores (ignores the Year).
+// Format: #,0
+Products Carried =
+DISTINCTCOUNT ( 'Store Product'[Product Key] )
+
+// Products Missing: products the selected stores have never sold.
+// Format: #,0
+Products Missing =
+[All Products] - [Products Carried]
+
+// Store Coverage %: share of the products that the selected stores have sold; blank when there are no products.
+// Format: 0.0%
+Store Coverage % =
+DIVIDE ( [Products Carried], [All Products] )
+
+// Stores Carrying: number of different stores that have ever sold the selected products (ignores the Year).
+// Format: #,0
+Stores Carrying =
+DISTINCTCOUNT ( 'Store Product'[Store Key] )
+
+
+// ===== Display folder: Currency =====
+
+// Avg Exchange Rate: average of the daily rates in the period, in units of the currency per US dollar (the US dollar is 1); blank unless one currency is selected.
+// Format: 0.0000
+Avg Exchange Rate =
+IF (
+    HASONEVALUE ( Currency[Currency Code] ),
+    AVERAGE ( 'Exchange Rate'[Rate] )
+)

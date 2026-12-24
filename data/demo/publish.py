@@ -27,12 +27,12 @@ if "slowest_before" in numbers:  # the Power BI measurements are in
                           "from a cold cache, model size from DAX Studio's VertiPaq Analyzer "
                           "([method](docs/measuring.md)).\n\n")
 else:
-    numbers["headline"] = (f"{rows} sales rows: a {numbers['flat_columns']}-column flat table rebuilt as a star schema, "
+    numbers["headline"] = (f"{rows} sales rows: a {numbers['flat_columns']}-column flat table rebuilt as a model of {numbers['model_tables']} tables, "
                            "with the check numbers both reports must match.")
     numbers["headline_short"] = f"{rows} sales rows, one set of check numbers for both reports."
     numbers["card_title"] = "Rebuilding a slow sales report, checked number by number"
-    numbers["card_result"] = (f"{rows} sales rows: one {numbers['flat_columns']}-column table rebuilt as a star schema "
-                              "of 4 tables, with every check number worked out in SQL for both reports to match.")
+    numbers["card_result"] = (f"{rows} sales rows: one {numbers['flat_columns']}-column table rebuilt as a model of {numbers['model_tables']} "
+                              "tables, with every check number worked out in SQL for both reports to match.")
 
 
 def fill(path):
@@ -45,6 +45,16 @@ def fill(path):
 for name in ["README.md", "docs/header.svg", "docs/before-after.svg",
              "powerbi/before/README.md", "powerbi/before/01-power-query.md", "powerbi/before/02-model.md"]:
     fill(ROOT / name)
+
+# the two draw.io diagrams carry their counts as plain labels (a marker would show in draw.io): refresh them from the numbers
+LABELS = ((r"\d+ files", "{table_files} files"), (r"\d+ CSV files", "{table_files} CSV files"), (r"\d+ tables", "{model_tables} tables"),
+          (r"\d+ measures", "{measure_count} measures"), (r"\d+ pages", "{page_count} pages"))
+for name in ["docs/architecture.drawio.svg", "docs/data-flow.drawio.svg"]:
+    path = ROOT / name
+    text = path.read_text(encoding="utf-8")
+    for pattern, label in LABELS:
+        text = re.sub(r"(?<![\w])" + pattern + r"(?![\w])", label.format(**numbers), text)
+    path.write_text(text, encoding="utf-8")
 
 if CARD.exists():  # Omar's portfolio checkout, next to this repo
     text = CARD.read_text(encoding="utf-8")

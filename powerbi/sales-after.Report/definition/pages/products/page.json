@@ -8,6 +8,11 @@
   "visualInteractions": [
     {
       "source": "p2-products-table",
+      "target": "p2-category-scatter",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p2-products-table",
       "target": "p2-category-matrix",
       "type": "DataFilter"
     },
@@ -27,8 +32,38 @@
       "type": "NoFilter"
     },
     {
+      "source": "p2-category-scatter",
+      "target": "p2-products-table",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p2-category-scatter",
+      "target": "p2-category-matrix",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p2-category-scatter",
+      "target": "p2-year",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-category-scatter",
+      "target": "p2-country",
+      "type": "NoFilter"
+    },
+    {
+      "source": "p2-category-scatter",
+      "target": "p2-category",
+      "type": "NoFilter"
+    },
+    {
       "source": "p2-category-matrix",
       "target": "p2-products-table",
+      "type": "DataFilter"
+    },
+    {
+      "source": "p2-category-matrix",
+      "target": "p2-category-scatter",
       "type": "DataFilter"
     },
     {
@@ -46,5 +81,71 @@
       "target": "p2-category",
       "type": "NoFilter"
     }
-  ]
+  ],
+  "objects": {
+    "background": [
+      {
+        "properties": {
+          "image": {
+            "image": {
+              "name": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'bg_after_products.png'"
+                  }
+                }
+              },
+              "url": {
+                "expr": {
+                  "ResourcePackageItem": {
+                    "PackageName": "RegisteredResources",
+                    "PackageType": 1,
+                    "ItemName": "bg_after_products.png"
+                  }
+                }
+              },
+              "scaling": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'Fit'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E6E9EF'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
 }

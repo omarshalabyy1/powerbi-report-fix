@@ -1,0 +1,64 @@
+/// Fact table. One row per currency per day that has an order in that currency: how many units of the currency one US dollar bought that day. Every column is hidden; Avg Exchange Rate averages it.
+table 'Exchange Rate'
+	lineageTag: 9fe11d90-35a0-5164-a49b-d5e728432df7
+
+	/// Day of the rate. Joins to Date[Date].
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: c44d1173-b093-56dd-b362-2838d23da545
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Currency of the rate. Joins to Currency[Currency Key].
+	column 'Currency Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 9584425c-e437-5864-ab99-de158c4915c2
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Units of the currency per US dollar (the US dollar is 1).
+	column Rate
+		dataType: double
+		formatString: 0.0000
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 3cce4d28-cb48-50af-ac5d-24292c81126c
+		summarizeBy: none
+		sourceColumn: Rate
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Exchange Rate' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(
+				        File.Contents(DataFolder & "exchange_rate.csv"),
+				        [Delimiter = ",", Columns = 3, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				    ),
+				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Types = Table.TransformColumnTypes(
+				        Headers,
+				        {
+				            {"Date", type date},
+				            {"Currency Key", Int64.Type},
+				            {"Rate", type number}
+				        },
+				        "en-US"
+				    )
+				in
+				    Types
+
+	annotation PBI_ResultType = Table
