@@ -10,29 +10,29 @@
     "tabOrder": 21
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "treemap",
     "query": {
       "queryState": {
-        "Category": {
+        "Group": {
           "projections": [
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Store Country"
+                      "Entity": "Store"
                     }
                   },
                   "Property": "Store Country"
                 }
               },
-              "queryRef": "Store Country.Store Country",
+              "queryRef": "Store.Store Country",
               "nativeQueryRef": "Store Country",
               "active": true
             }
           ]
         },
-        "Y": {
+        "Values": {
           "projections": [
             {
               "field": {
@@ -148,7 +148,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales amount by the country of the store, largest first'"
+                  "Value": "'Sales amount by the country of the store'"
                 }
               }
             }
@@ -167,11 +167,17 @@
                   "Value": "false"
                 }
               }
-            },
-            "position": {
+            }
+          }
+        }
+      ],
+      "categoryLabels": [
+        {
+          "properties": {
+            "show": {
               "expr": {
                 "Literal": {
-                  "Value": "'Top'"
+                  "Value": "true"
                 }
               }
             }
@@ -192,53 +198,6 @@
               "expr": {
                 "Literal": {
                   "Value": "1000000D"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "categoryAxis": [
-        {
-          "properties": {
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            }
-          }
-        }
-      ],
-      "valueAxis": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "showAxisTitle": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
-            "gridlineShow": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
                 }
               }
             }

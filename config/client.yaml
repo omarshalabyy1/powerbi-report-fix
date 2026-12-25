@@ -47,7 +47,7 @@ dimensions:                          # the other attribute columns of each dimen
   product:                           # one row per product; the key and name come from `columns`, the subcategory and brand from their tables
     color: Color
 
-age_band_edges: [25, 35, 45, 55, 65]   # an age band starts at each edge: Under 25, 25-34, 35-44, 45-54, 55-64, 65+ (the Age Band table)
+age_band_edges: [25, 35, 45, 55, 65]   # an age band starts at each edge: Under 25, 25-34, 35-44, 45-54, 55-64, 65+ (the Age Band column of Customer)
 
 measurements:                        # Performance Analyzer exports in data/input/: before-<page>.json, after-<page>.json
   pages: [overview, products]        # one per report page; plus before.vpax and after.vpax (docs/measuring.md)

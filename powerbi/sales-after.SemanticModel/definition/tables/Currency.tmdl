@@ -2,7 +2,7 @@
 table Currency
 	lineageTag: c80c7ec2-1b2b-574d-aa4e-9add82cdabb4
 
-	/// Currency (made by the notebook). Orders and Exchange Rate join to it.
+	/// Currency (made by the notebook). Sales and Exchange Rate join to it.
 	column 'Currency Key'
 		dataType: int64
 		formatString: 0

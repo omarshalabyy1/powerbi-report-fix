@@ -2,7 +2,7 @@
 table Store
 	lineageTag: 4cceb34e-82b0-5617-8ad0-3271508221e8
 
-	/// Store: one row per key. Orders and Store Product join to it.
+	/// Store: one row per key. Sales and Store Product join to it.
 	column 'Store Key'
 		dataType: int64
 		formatString: 0
@@ -33,15 +33,13 @@ table Store
 
 		annotation SummarizationSetBy = Automatic
 
-	/// Country of the store. Joins to Store Country[Store Country Key].
-	column 'Store Country Key'
-		dataType: int64
-		formatString: 0
-		isHidden
-		isAvailableInMdx: false
-		lineageTag: c58e36f2-22d3-50a5-b27f-b899cd4783b0
+	/// Country where the store is; Online for the online store.
+	column 'Store Country'
+		dataType: string
+		dataCategory: Country
+		lineageTag: 83c43dd9-e2bf-523d-93f3-77d60ae0a7ce
 		summarizeBy: none
-		sourceColumn: Store Country Key
+		sourceColumn: Store Country
 
 		annotation SummarizationSetBy = Automatic
 
@@ -60,7 +58,7 @@ table Store
 				            {"Store Key", Int64.Type},
 				            {"Store", type text},
 				            {"Store State", type text},
-				            {"Store Country Key", Int64.Type}
+				            {"Store Country", type text}
 				        },
 				        "en-US"
 				    )

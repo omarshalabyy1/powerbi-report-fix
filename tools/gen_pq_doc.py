@@ -36,9 +36,9 @@ for t in S.T:
 counts = ", ".join(f"{t[0]} <!--n:{t[2]}-->0<!--/n-->" for t in S.T)
 doc = f'''# 1. Power Query: the files of the model
 
-The fixed report reads twenty files the notebook writes from the client's flat export (`python`: `analysis/analysis.ipynb`), one per table: the facts `sales.csv` (one row per order line) and `exchange_rate.csv` (one row per currency per day), the header `orders.csv` (one row per order), the bridge `store_product.csv`, and sixteen dimensions. Every dimension has one row per key, built in SQL, uniqueness checked. Power Query only connects, types and names: no `Table.Distinct` over two million rows. The attribute columns of each dimension are set under `dimensions` in `config/client.yaml`; the keys, dates, numbers, country, product name, category and subcategory come from `columns`; the age bands are cut at `age_band_edges`.
+The fixed report reads seven files the notebook writes from the client's flat export (`python`: `analysis/analysis.ipynb`), one per table: the facts `sales.csv` (one row per order line, with its order's customer, store, currency and dates) and `exchange_rate.csv` (one row per currency per day), the bridge `store_product.csv`, and four dimensions: `customer.csv`, `store.csv`, `product.csv` and `currency.csv`. Each dimension has one row per key and carries all of its attributes, so every dimension is one hop from a fact. Uniqueness is checked in SQL. Power Query only connects, types and names: no `Table.Distinct` over two million rows. The attribute columns of each dimension are set under `dimensions` in `config/client.yaml`; the keys, dates, numbers, country, product name, category and subcategory come from `columns`; the age bands are cut at `age_band_edges`.
 
-The notebook makes the keys. Continent, country, state, city, occupation, age band, colour, manufacturer, brand, category, subcategory, currency and store country have no key in the export, so they get an integer surrogate key: 1, 2, 3 in the order of the sorted values, the same on every run. Customer, store, product and order keep the export's key. Every dimension also has an **Unknown member** with key -1 (and `Unknown` in its text columns), for a row whose key is missing; nothing in the demo points at it, and the notebook counts that. A blank text value in the export (the demo has blank companies) is written as `Unknown`. The currency names come from a static ISO list in the notebook. The Date table is added in DAX in [02-model.md](02-model.md). Run the notebook first, then refresh.
+The notebook makes two keys, because the export has none: `Currency Key` and `Age Band Key` (1, 2, 3, the sort order of `Age Band`), the same on every run. Customer, store, product and order keep the export's key. Every dimension also has an **Unknown member** with key -1 (and `Unknown` in its text columns), for a row whose key is missing; nothing in the demo points at it, and the notebook counts that. A blank text value in the export (the demo has blank companies) is written as `Unknown`. The currency names come from a static ISO list in the notebook. The Date table is added in DAX in [02-model.md](02-model.md). Run the notebook first, then refresh.
 
 **Before you load anything:** File > Options and settings > Options > Current File > Data Load > untick **Auto date/time**. Do it first, so Power BI never builds its hidden date tables.
 
@@ -46,7 +46,7 @@ For each query below: Home > Get data > Blank query, then Home > Advanced Editor
 
 | Query | Kind | What it is |
 |---|---|---|
-| `DataFolder` | Parameter | The repo's `output` folder, which holds the twenty files |
+| `DataFolder` | Parameter | The repo's `output` folder, which holds the seven files |
 {rows}
 
 ## DataFolder

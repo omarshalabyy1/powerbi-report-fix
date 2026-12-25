@@ -10,7 +10,7 @@
     "tabOrder": 22
   },
   "visual": {
-    "visualType": "clusteredBarChart",
+    "visualType": "lineClusteredColumnComboChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Country"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Country"
                 }
               },
-              "queryRef": "Country.Country",
+              "queryRef": "Customer.Country",
               "nativeQueryRef": "Country",
               "active": true
             }
@@ -47,6 +47,24 @@
               },
               "queryRef": "_Measures.Sales Amount",
               "nativeQueryRef": "Sales Amount"
+            }
+          ]
+        },
+        "Y2": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales YoY %"
+                }
+              },
+              "queryRef": "_Measures.Sales YoY %",
+              "nativeQueryRef": "Sales YoY %"
             }
           ]
         }
@@ -135,7 +153,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Which countries buy the most?'"
+                  "Value": "'Which countries buy the most, and are they growing?'"
                 }
               }
             }
@@ -148,7 +166,7 @@
             "altText": {
               "expr": {
                 "Literal": {
-                  "Value": "'Sales amount by country, largest first'"
+                  "Value": "'Sales amount by country, largest first, with the change against last year'"
                 }
               }
             }
@@ -164,7 +182,14 @@
             "show": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "true"
+                }
+              }
+            },
+            "position": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Top'"
                 }
               }
             }
@@ -180,7 +205,11 @@
                   "Value": "true"
                 }
               }
-            },
+            }
+          }
+        },
+        {
+          "properties": {
             "labelDisplayUnits": {
               "expr": {
                 "Literal": {
@@ -191,10 +220,13 @@
             "labelPrecision": {
               "expr": {
                 "Literal": {
-                  "Value": "1L"
+                  "Value": "0L"
                 }
               }
             }
+          },
+          "selector": {
+            "metadata": "_Measures.Sales Amount"
           }
         }
       ],
@@ -232,6 +264,46 @@
               "expr": {
                 "Literal": {
                   "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "lineStyles": [
+        {
+          "properties": {
+            "strokeWidth": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "showMarker": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "markers": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "markerSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "9D"
                 }
               }
             }

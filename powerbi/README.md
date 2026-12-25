@@ -23,8 +23,8 @@ Start with [08-build-checklist.md](08-build-checklist.md): it walks both reports
 
 | File | Slow report (`before/`) | Fixed report (this folder) |
 |---|---|---|
-| Power Query | [before/01-power-query.md](before/01-power-query.md): one query, all 35 columns, Auto date/time on | [01-power-query.md](01-power-query.md): parameter and one query per table (twenty files) |
-| Model | [before/02-model.md](before/02-model.md): one table, six calculated columns, why each choice is slow | [02-model.md](02-model.md): grain of each fact, the 22 tables, the 23 relationships, Date table, hidden columns, display folders, why each choice |
+| Power Query | [before/01-power-query.md](before/01-power-query.md): one query, all 35 columns, Auto date/time on | [01-power-query.md](01-power-query.md): parameter and one query per table (seven files) |
+| Model | [before/02-model.md](before/02-model.md): one table, six calculated columns, why each choice is slow | [02-model.md](02-model.md): grain of each fact, the 9 tables, the 10 relationships, Date table, hidden columns, display folders, why each choice |
 | DAX | [before/03-measures.dax](before/03-measures.dax): six calculated columns, ten slow measures | [03-measures.dax](03-measures.dax): seventeen measures, no calculated columns |
 | Pages | [04-pages.md](04-pages.md) with the Sales fields from [before/README.md](before/README.md) | [04-pages.md](04-pages.md): 2 pages, 19 visuals, position, wells and format of each |
 | Theme | [05-theme.json](05-theme.json) | [05-theme.json](05-theme.json): View > Themes > Browse for themes |

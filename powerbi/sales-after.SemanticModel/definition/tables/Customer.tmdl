@@ -1,8 +1,8 @@
-/// Dimension. Who bought: one row per customer. Where they live, their job and their age group are in City, Occupation and Age Band. It has an Unknown member (key -1) for a row whose key is missing.
+/// Dimension. Who bought: one row per customer, with job, age group and the place they live (City, State, Country, Continent). It has an Unknown member (key -1) for a row whose key is missing.
 table Customer
 	lineageTag: 797a73e9-ef62-581b-b507-836d07299bf7
 
-	/// Customer: one row per key. Orders joins to it.
+	/// Customer: one row per key. Sales joins to it.
 	column 'Customer Key'
 		dataType: int64
 		formatString: 0
@@ -52,39 +52,73 @@ table Customer
 
 		annotation SummarizationSetBy = Automatic
 
-	/// City where the customer lives. Joins to City[City Key].
-	column 'City Key'
-		dataType: int64
-		formatString: 0
-		isHidden
-		isAvailableInMdx: false
-		lineageTag: 1663a3f9-3f62-5157-a6e3-4664bbd22910
+	/// Job title of the customer, such as Teacher.
+	column Occupation
+		dataType: string
+		lineageTag: 7fef3dc0-4842-541d-9124-616c8afe6925
 		summarizeBy: none
-		sourceColumn: City Key
+		sourceColumn: Occupation
 
 		annotation SummarizationSetBy = Automatic
 
-	/// Job of the customer. Joins to Occupation[Occupation Key].
-	column 'Occupation Key'
-		dataType: int64
-		formatString: 0
-		isHidden
-		isAvailableInMdx: false
-		lineageTag: cd699c8f-acb3-5afd-8c6a-2272e9c4503b
-		summarizeBy: none
-		sourceColumn: Occupation Key
-
-		annotation SummarizationSetBy = Automatic
-
-	/// Age group of the customer. Joins to Age Band[Age Band Key].
+	/// Age band (made by the notebook), 1 for the youngest. The sort order of Age Band.
 	column 'Age Band Key'
 		dataType: int64
 		formatString: 0
 		isHidden
-		isAvailableInMdx: false
 		lineageTag: e77222b1-2d2c-5fca-bd3d-780e7f0d323d
 		summarizeBy: none
 		sourceColumn: Age Band Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Age group: Under 25, 25-34, 35-44, 45-54, 55-64 or 65+ (the edges are set in config/client.yaml).
+	column 'Age Band'
+		dataType: string
+		lineageTag: 8a00bbd2-486d-5a08-a655-bf8c39c76fa9
+		summarizeBy: none
+		sourceColumn: Age Band
+		sortByColumn: 'Age Band Key'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// City where the customer lives.
+	column City
+		dataType: string
+		dataCategory: City
+		lineageTag: 9a8bface-709f-5573-9520-bc671b59de0b
+		summarizeBy: none
+		sourceColumn: City
+
+		annotation SummarizationSetBy = Automatic
+
+	/// State or region where the customer lives.
+	column State
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: 58e650e5-f3fd-5b69-98fb-05e8793b5b7d
+		summarizeBy: none
+		sourceColumn: State
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Country where the customer lives.
+	column Country
+		dataType: string
+		dataCategory: Country
+		lineageTag: 6f286a7a-181c-5043-b9ad-4a77c23779a4
+		summarizeBy: none
+		sourceColumn: Country
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Continent where the customer lives.
+	column Continent
+		dataType: string
+		dataCategory: Continent
+		lineageTag: 6683d41d-0785-53f2-88e4-d1f8c4f281df
+		summarizeBy: none
+		sourceColumn: Continent
 
 		annotation SummarizationSetBy = Automatic
 
@@ -94,7 +128,7 @@ table Customer
 				let
 				    Source = Csv.Document(
 				        File.Contents(DataFolder & "customer.csv"),
-				        [Delimiter = ",", Columns = 8, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				        [Delimiter = ",", Columns = 12, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
 				    ),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				    Types = Table.TransformColumnTypes(
@@ -105,9 +139,13 @@ table Customer
 				            {"Gender", type text},
 				            {"Age", Int64.Type},
 				            {"Company", type text},
-				            {"City Key", Int64.Type},
-				            {"Occupation Key", Int64.Type},
-				            {"Age Band Key", Int64.Type}
+				            {"Occupation", type text},
+				            {"Age Band Key", Int64.Type},
+				            {"Age Band", type text},
+				            {"City", type text},
+				            {"State", type text},
+				            {"Country", type text},
+				            {"Continent", type text}
 				        },
 				        "en-US"
 				    )

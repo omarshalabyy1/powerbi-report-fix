@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Continent"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Continent"
                 }
               },
-              "queryRef": "Continent.Continent",
+              "queryRef": "Customer.Continent",
               "nativeQueryRef": "Continent",
               "active": true
             },
@@ -35,28 +35,28 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Country"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Country"
                 }
               },
-              "queryRef": "Country.Country",
+              "queryRef": "Customer.Country",
               "nativeQueryRef": "Country",
-              "active": false
+              "active": true
             },
             {
               "field": {
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "State"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "State"
                 }
               },
-              "queryRef": "State.State",
+              "queryRef": "Customer.State",
               "nativeQueryRef": "State",
               "active": false
             },
@@ -65,13 +65,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "City"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "City"
                 }
               },
-              "queryRef": "City.City",
+              "queryRef": "Customer.City",
               "nativeQueryRef": "City",
               "active": false
             }
@@ -270,6 +270,91 @@
           }
         }
       ]
-    }
+    },
+    "expansionStates": [
+      {
+        "roles": [
+          "Rows"
+        ],
+        "levels": [
+          {
+            "queryRefs": [
+              "Customer.Continent"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "Continent"
+                }
+              }
+            ],
+            "isPinned": true
+          },
+          {
+            "queryRefs": [
+              "Customer.Country"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "Country"
+                }
+              }
+            ],
+            "isPinned": true,
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Customer.State"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "State"
+                }
+              }
+            ],
+            "isPinned": true,
+            "isCollapsed": true
+          },
+          {
+            "queryRefs": [
+              "Customer.City"
+            ],
+            "identityKeys": [
+              {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Customer"
+                    }
+                  },
+                  "Property": "City"
+                }
+              }
+            ],
+            "isPinned": true,
+            "isCollapsed": true
+          }
+        ],
+        "root": {}
+      }
+    ]
   }
 }

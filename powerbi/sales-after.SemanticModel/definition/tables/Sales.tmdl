@@ -1,8 +1,8 @@
-/// Fact table. One row per order line: the product, quantity, net price and unit cost. The order (date, customer, store, currency) is in Orders. Every column is hidden; the amounts come from the measures.
+/// Fact table. One row per order line: the product, quantity, net price and unit cost, with the date, delivery date, customer, store and currency of its order. Every column is hidden; the amounts come from the measures.
 table Sales
 	lineageTag: a1562e46-e58b-55d8-a301-eb441788e32d
 
-	/// Order the line belongs to. Joins to Orders[Order Key]; Orders counts it.
+	/// Order the line belongs to. The Orders measure counts it.
 	column 'Order Key'
 		dataType: int64
 		formatString: 0
@@ -36,6 +36,70 @@ table Sales
 		sourceColumn: Product Key
 
 		annotation SummarizationSetBy = Automatic
+
+	/// Customer who bought. Joins to Customer[Customer Key].
+	column 'Customer Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: f5f2a8b7-7a3b-5e5c-ac12-e121075750f8
+		summarizeBy: none
+		sourceColumn: Customer Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Store that sold the order. Joins to Store[Store Key].
+	column 'Store Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 60859e4b-e9ec-5218-9b49-dbbaa2cfdf38
+		summarizeBy: none
+		sourceColumn: Store Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Currency the order was placed in. Joins to Currency[Currency Key].
+	column 'Currency Key'
+		dataType: int64
+		formatString: 0
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: c4d6ecee-9d08-5550-aaa1-0f07f7cb8454
+		summarizeBy: none
+		sourceColumn: Currency Key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Day the order was placed. Joins to Date[Date]: the active relationship.
+	column 'Order Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: 012afee3-a4d2-5351-b253-202c40f22740
+		summarizeBy: none
+		sourceColumn: Order Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Day the order was delivered. Joins to Date[Date] through an inactive relationship that Avg Delivery Days switches on.
+	column 'Delivery Date'
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isHidden
+		isAvailableInMdx: false
+		lineageTag: e038301a-d16e-57bf-8258-ce30ff79c86a
+		summarizeBy: none
+		sourceColumn: Delivery Date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
 
 	/// Units sold on the line.
 	column Quantity
@@ -79,7 +143,7 @@ table Sales
 				let
 				    Source = Csv.Document(
 				        File.Contents(DataFolder & "sales.csv"),
-				        [Delimiter = ",", Columns = 6, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+				        [Delimiter = ",", Columns = 11, Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
 				    ),
 				    Headers = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
 				    Types = Table.TransformColumnTypes(
@@ -88,6 +152,11 @@ table Sales
 				            {"Order Key", Int64.Type},
 				            {"Line Number", Int64.Type},
 				            {"Product Key", Int64.Type},
+				            {"Customer Key", Int64.Type},
+				            {"Store Key", Int64.Type},
+				            {"Currency Key", Int64.Type},
+				            {"Order Date", type date},
+				            {"Delivery Date", type date},
 				            {"Quantity", Int64.Type},
 				            {"Net Price", type number},
 				            {"Unit Cost", type number}

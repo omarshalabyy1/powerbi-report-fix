@@ -11,7 +11,9 @@ STANDARD = ["order_key", "line_number", "order_date", "delivery_date", "customer
 # The column names the fixed report reads from output/sales.csv, the fact (powerbi/01-power-query.md).
 REPORT_COLUMNS = {
     "order_key": "Order Key", "line_number": "Line Number",
-    "product_key": "Product Key", "quantity": "Quantity", "net_price": "Net Price", "unit_cost": "Unit Cost",
+    "product_key": "Product Key", "customer_key": "Customer Key", "store_key": "Store Key",
+    "order_date": "Order Date", "delivery_date": "Delivery Date",
+    "quantity": "Quantity", "net_price": "Net Price", "unit_cost": "Unit Cost",
 }
 REQUIRED = (
     ["client.name", "client.currency", "inputs.flat"]

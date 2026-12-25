@@ -2,6 +2,27 @@
 table _Measures
 	lineageTag: 58f3bb96-d440-5d4f-9d4c-80a178a4c216
 
+	/// Treemap colour: the biggest category is the darkest. Every colour is dark enough for white labels.
+	measure 'Category Colour' =
+			VAR _rank = RANKX ( ALLSELECTED ( Product[Category] ), [Sales Amount],, DESC, DENSE )
+			RETURN
+			    SWITCH ( _rank, 1, "#0E1630", 2, "#1E3A8A", 3, "#1D4ED8", 4, "#2563EB", "#4A5675" )
+		formatString: @
+		displayFolder: Analytics
+		lineageTag: 6070410e-5a55-5d23-8504-73b9ad4fbbde
+
+	/// Margin % as a ring: the blue part is what is kept.
+	measure 'Margin Ring SVG' =
+			VAR _kept = ROUND ( 440 * MAX ( 0, [Margin %] ), 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( [Margin %] ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='170' height='170' viewBox='0 0 170 170'><circle cx='85' cy='85' r='70' fill='none' stroke='%23E5E7EB' stroke-width='14'/><circle cx='85' cy='85' r='70' fill='none' stroke='%232563EB' stroke-width='14' stroke-dasharray='" & _kept & " 440' transform='rotate(-90 85 85)'/></svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: SVG
+		lineageTag: 67c7496e-eff2-5318-92a3-2564a31d9057
+
 	column Value
 		dataType: int64
 		isHidden
@@ -47,12 +68,9 @@ table _Measures
 		displayFolder: Orders and customers
 		lineageTag: 81fa650f-8b0c-5971-833a-347d3dc1dd1d
 
-	/// Number of distinct customers who bought. Sales filters Orders inside the measure, so a product or category filter counts only the customers who bought it.
+	/// Number of distinct customers who bought.
 	measure Customers =
-			CALCULATE (
-			    DISTINCTCOUNT ( Orders[Customer Key] ),
-			    CROSSFILTER ( Orders[Order Key], Sales[Order Key], BOTH )
-			)
+			DISTINCTCOUNT ( Sales[Customer Key] )
 		formatString: #,0
 		displayFolder: Orders and customers
 		lineageTag: df8719e4-9ee3-57cd-a463-61a45818bd96
@@ -67,7 +85,7 @@ table _Measures
 	/// Sales Amount for the same dates one year earlier, through the marked Date table. Stops at the last date with sales, so an incomplete year is compared like with like.
 	measure 'Sales PY' =
 			VAR LastSale =
-			    CALCULATE ( MAX ( Orders[Order Date] ), REMOVEFILTERS () )
+			    CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
 			RETURN
 			    CALCULATE (
 			        [Sales Amount],
@@ -92,11 +110,15 @@ table _Measures
 		displayFolder: Time
 		lineageTag: 8e21a314-007b-5854-be81-0317f2539d0b
 
-	/// Average days from order to delivery per order, for the orders delivered in the period. Ignores product filters. Uses the inactive Delivery Date relationship (USERELATIONSHIP).
+	/// Average days from order to delivery per order (not per line), for the orders delivered in the period. Ignores product filters. Uses the inactive Delivery Date relationship (USERELATIONSHIP).
 	measure 'Avg Delivery Days' =
 			CALCULATE (
-			    AVERAGEX ( Orders, Orders[Delivery Date] - Orders[Order Date] ),
-			    USERELATIONSHIP ( Orders[Delivery Date], 'Date'[Date] )
+			    AVERAGEX (
+			        SUMMARIZE ( Sales, Sales[Order Key], Sales[Order Date], Sales[Delivery Date] ),
+			        Sales[Delivery Date] - Sales[Order Date]
+			    ),
+			    USERELATIONSHIP ( Sales[Delivery Date], 'Date'[Date] ),
+			    REMOVEFILTERS ( Product )
 			)
 		formatString: 0.0
 		displayFolder: Delivery

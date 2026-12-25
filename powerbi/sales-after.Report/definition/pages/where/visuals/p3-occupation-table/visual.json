@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Occupation"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Occupation"
                 }
               },
-              "queryRef": "Occupation.Occupation",
+              "queryRef": "Customer.Occupation",
               "nativeQueryRef": "Occupation"
             },
             {
@@ -218,7 +218,7 @@
             }
           },
           "selector": {
-            "metadata": "Occupation.Occupation"
+            "metadata": "Customer.Occupation"
           }
         },
         {

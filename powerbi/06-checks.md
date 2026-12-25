@@ -11,24 +11,11 @@ Small rounding note: a value ending in exactly .5 can round one unit differently
 | Table | Rows (Table view, bottom left) |
 |---|---|
 | Sales (both reports) | 2,098,633 |
-| Orders (fixed report) | 875,901 |
 | Exchange Rate (fixed report) | 16,769 |
 | Store Product (fixed report) | 146,396 |
 | Customer (fixed report) | 88,064 |
-| Occupation (fixed report) | 2,572 |
-| Age Band (fixed report) | 7 |
-| City (fixed report) | 34,772 |
-| State (fixed report) | 604 |
-| Country (fixed report) | 9 |
-| Continent (fixed report) | 4 |
 | Store (fixed report) | 73 |
-| Store Country (fixed report) | 10 |
 | Product (fixed report) | 2,518 |
-| Subcategory (fixed report) | 33 |
-| Category (fixed report) | 9 |
-| Brand (fixed report) | 16 |
-| Manufacturer (fixed report) | 12 |
-| Color (fixed report) | 18 |
 | Currency (fixed report) | 6 |
 | Date (fixed report) | 3,653 |
 

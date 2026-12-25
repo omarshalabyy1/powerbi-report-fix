@@ -1,31 +1,27 @@
-relationship ace3233f-9832-5451-9513-2862f5a6376b
-	fromColumn: Sales.'Order Key'
-	toColumn: Orders.'Order Key'
-
 relationship bb11d43f-1cb6-54c0-a34d-d5a8b8d99ef7
 	fromColumn: Sales.'Product Key'
 	toColumn: Product.'Product Key'
 
-relationship 6a6d873b-79b8-57d5-bc64-9278a3a35595
-	fromColumn: Orders.'Order Date'
-	toColumn: Date.Date
-
-relationship ca1da571-7565-5268-b692-edaa3d11ee3c
-	isActive: false
-	fromColumn: Orders.'Delivery Date'
-	toColumn: Date.Date
-
-relationship 58f4659a-90e7-5b74-811c-fe81a7800988
-	fromColumn: Orders.'Customer Key'
+relationship a2685617-9d5d-5fc7-bbe2-cbef5eff5273
+	fromColumn: Sales.'Customer Key'
 	toColumn: Customer.'Customer Key'
 
-relationship 1a1d3afb-6a56-5e41-8d23-a20967dfbfff
-	fromColumn: Orders.'Store Key'
+relationship 9a34df6a-844a-5e0b-8a65-4e7b994e4fd0
+	fromColumn: Sales.'Store Key'
 	toColumn: Store.'Store Key'
 
-relationship f86f3a9b-c222-5173-b1ef-c666e19ce3d2
-	fromColumn: Orders.'Currency Key'
+relationship 2f6f263f-9c1e-5600-bb28-c1ec79c7ec41
+	fromColumn: Sales.'Currency Key'
 	toColumn: Currency.'Currency Key'
+
+relationship 5de803cb-ad10-506e-877f-5f0a2c61f6f6
+	fromColumn: Sales.'Order Date'
+	toColumn: Date.Date
+
+relationship f135e276-f3c2-5c83-88b6-7a5222a29bba
+	isActive: false
+	fromColumn: Sales.'Delivery Date'
+	toColumn: Date.Date
 
 relationship 7e8cbe29-df1f-5dc1-9d4f-2679af201e3a
 	fromColumn: 'Exchange Rate'.Date
@@ -34,54 +30,6 @@ relationship 7e8cbe29-df1f-5dc1-9d4f-2679af201e3a
 relationship 605121ff-47a5-5fb6-9198-95da6e1e2e3e
 	fromColumn: 'Exchange Rate'.'Currency Key'
 	toColumn: Currency.'Currency Key'
-
-relationship 6ac24f7e-6bf0-5c4c-bca0-a21e2c99c3fe
-	fromColumn: Customer.'Occupation Key'
-	toColumn: Occupation.'Occupation Key'
-
-relationship 12c854bc-3d94-57fb-9b64-808c5fe96cfc
-	fromColumn: Customer.'Age Band Key'
-	toColumn: 'Age Band'.'Age Band Key'
-
-relationship 3ac4fdd5-25c7-5c1d-b7a9-95329c0a3d17
-	fromColumn: Customer.'City Key'
-	toColumn: City.'City Key'
-
-relationship 1cfc1c76-f5d8-5f92-873b-b6847e6d353b
-	fromColumn: City.'State Key'
-	toColumn: State.'State Key'
-
-relationship 73875479-ff87-5d0b-80f5-2c8c569ec716
-	fromColumn: State.'Country Key'
-	toColumn: Country.'Country Key'
-
-relationship 3f6964fe-925c-57be-8d6f-964bee5ade87
-	fromColumn: Country.'Continent Key'
-	toColumn: Continent.'Continent Key'
-
-relationship 92eee297-6b60-5778-9b6d-811544bf03de
-	fromColumn: Store.'Store Country Key'
-	toColumn: 'Store Country'.'Store Country Key'
-
-relationship 00497456-4015-588f-bc25-d5516575bd66
-	fromColumn: Product.'Subcategory Key'
-	toColumn: Subcategory.'Subcategory Key'
-
-relationship ec132a70-215d-5ec1-8627-634d6fd4cfd6
-	fromColumn: Product.'Brand Key'
-	toColumn: Brand.'Brand Key'
-
-relationship aed2ddea-85b4-55f4-a4e5-808473cd8a53
-	fromColumn: Product.'Color Key'
-	toColumn: Color.'Color Key'
-
-relationship 09ce75e7-c5f0-5111-94d1-d0be2d3c468d
-	fromColumn: Subcategory.'Category Key'
-	toColumn: Category.'Category Key'
-
-relationship 0b65b236-bd2e-502c-9108-3af7c0689b33
-	fromColumn: Brand.'Manufacturer Key'
-	toColumn: Manufacturer.'Manufacturer Key'
 
 relationship fe180c6a-da54-5f75-8afc-a85ce0567eb2
 	fromColumn: 'Store Product'.'Store Key'

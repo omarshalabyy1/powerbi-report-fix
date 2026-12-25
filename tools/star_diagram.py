@@ -1,8 +1,8 @@
 """docs/star-schema.drawio.svg (every column) and the compact picture for docs/data-model.svg (names and rows), both from the fixed model's
 TMDL files and output/numbers.json: tables, columns, keys, hidden columns and one line per relationship (dashed when inactive).
 One cell list drives both the visible SVG and the draw.io source (content=), so they match.
-Layout in a grid, Model view style: the customer's place chain on the top left, Customer and Orders in the middle, Sales (the fact) below
-Orders, the product chain to its right, Store Product (the bridge) below Sales, Date, Currency and the Exchange Rate fact beside Orders.
+Layout in a grid, Model view style: Customer and Date left of the facts (Sales above Exchange Rate), Product, Store and Currency
+right of them, Store Product (the bridge) beside Product and Store.
 usage: python star_diagram.py <out.drawio.svg> [<compact.json>]
 """
 import html
@@ -51,40 +51,33 @@ for t, cols in TABLES.items():
     for c in cols:
         c["mark"] = ", ".join(x for x, on in (("PK", (t, c["name"]) in PK), ("FK", (t, c["name"]) in FK)) if on)
 ROWS = {t: NUM["rows_" + t.lower().replace(" ", "_")] for t in TABLES}
-KIND = {"Sales": "fact", "Exchange Rate": "fact", "Orders": "header", "Store Product": "bridge"}
+KIND = {"Sales": "fact", "Exchange Rate": "fact", "Store Product": "bridge"}
 
 FAM = '"Segoe UI", -apple-system, Helvetica, Arial, sans-serif'
 REG = ImageFont.truetype("C:/Windows/Fonts/segoeui.ttf", 100)
 BOLD = ImageFont.truetype("C:/Windows/Fonts/segoeuib.ttf", 100)
 tw = lambda s, size, bold=False: (BOLD if bold else REG).getlength(s) * size / 100
 INK, MUTED, EDGE = "#0B1220", "#475569", "#475569"
-FILL = {"fact": ("#DAE8FC", "#6C8EBF"), "header": ("#DAE8FC", "#6C8EBF"), "bridge": ("#FFE6CC", "#D79B00"), "dim": ("#D5E8D4", "#82B366")}
+FILL = {"fact": ("#DAE8FC", "#6C8EBF"), "bridge": ("#FFE6CC", "#D79B00"), "dim": ("#D5E8D4", "#82B366")}
 MEASURE = ("#E1D5E7", "#9673A6")
-# the compact picture (docs/data-model.svg) uses the brand colours: fact and header #2563EB with white text, dimensions teal (Semantic layer)
+# the compact picture (docs/data-model.svg) uses the brand colours: facts #2563EB with white text, dimensions teal (Semantic layer)
 # #14B8A6 with dark text, the bridge a teal dashed outline, the measures purple (Analytical layer) #A855F7: (fill, stroke, text)
-BRAND = {"fact": ("#2563EB", "#1D4FD7", "#FFFFFF"), "header": ("#2563EB", "#1D4FD7", "#FFFFFF"), "bridge": ("#FFFFFF", "#0F766E", "#0B1220"),
+BRAND = {"fact": ("#2563EB", "#1D4FD7", "#FFFFFF"), "bridge": ("#FFFFFF", "#0F766E", "#0B1220"),
          "dim": ("#14B8A6", "#0F766E", "#0B1220")}
 BRAND_MEASURE = ("#A855F7", "#7E22CE", "#0B1220")
 HDR, ROW, MARK_W = 34, 22, 40
 
-# grid position (column, row); the dy tweak keeps two lines from running at the same height in a gap
-POS = {"Continent": (0, 0), "Country": (1, 0), "State": (2, 0), "City": (3, 0),
-       "Occupation": (2, 1), "Customer": (3, 1),
-       "Age Band": (2, 2), "Orders": (3, 2), "Date": (4, 2), "Exchange Rate": (5, 2),
-       "Store Country": (1, 3), "Store": (2, 3), "Currency": (4, 3), "Subcategory": (5, 3), "Category": (6, 3),
-       "Sales": (3, 4), "Product": (4, 4), "Brand": (5, 4), "Manufacturer": (6, 4),
-       "Store Product": (3, 5), "Color": (5, 5)}
-DY = {"Subcategory": 34, "Category": 34, "Age Band": 10}
+# grid position (column, row)
+POS = {"Customer": (0, 0), "Date": (0, 1),
+       "Sales": (1, 0), "Exchange Rate": (1, 1),
+       "Product": (2, 0), "Store": (2, 1), "Currency": (2, 2),
+       "Store Product": (3, 0)}
 assert set(POS) == set(TABLES), set(POS) ^ set(TABLES)
-# (parent, parent side, child, child side, lane): the lane places the vertical run of a Z-shaped line inside the gap (0 to 1)
-LINES = {("Continent", "R", "Country", "L"): .5, ("Country", "R", "State", "L"): .5, ("State", "R", "City", "L"): .5,
-         ("City", "B", "Customer", "T"): .5, ("Occupation", "R", "Customer", "L"): .35, ("Age Band", "R", "Customer", "L"): .65,
-         ("Customer", "B", "Orders", "T"): .5, ("Store", "R", "Orders", "L"): .5, ("Store Country", "R", "Store", "L"): .5,
-         ("Date", "L", "Orders", "R"): .3, ("Currency", "L", "Orders", "R"): .8, ("Date", "R", "Exchange Rate", "L"): .5,
-         ("Currency", "R", "Exchange Rate", "L"): .5, ("Orders", "B", "Sales", "T"): .5, ("Product", "L", "Sales", "R"): .5,
-         ("Subcategory", "L", "Product", "R"): .85, ("Brand", "L", "Product", "R"): .6, ("Color", "L", "Product", "R"): .3,
-         ("Category", "L", "Subcategory", "R"): .5, ("Manufacturer", "L", "Brand", "R"): .5, ("Store", "B", "Store Product", "L"): .5,
-         ("Product", "B", "Store Product", "R"): .5}
+# (parent, parent side, child, child side): the lane places the vertical run of a Z-shaped line inside the gap (0 to 1)
+LINES = {("Customer", "R", "Sales", "L"): .5, ("Date", "R", "Sales", "L"): .3, ("Date", "R", "Exchange Rate", "L"): .75,
+         ("Product", "L", "Sales", "R"): .7, ("Store", "L", "Sales", "R"): .5, ("Currency", "L", "Sales", "R"): .3,
+         ("Currency", "L", "Exchange Rate", "R"): .75, ("Product", "R", "Store Product", "L"): .35,
+         ("Store", "R", "Store Product", "L"): .65}
 DELIVERY_LANE = .55  # the dashed Delivery Date line, in the same gap as the Order Date line
 
 
@@ -99,13 +92,13 @@ def layout(compact):
                                    tw(f"{t}  ·  {ROWS[t]} rows", 15, True) + 28, 210))) for t, cols in TABLES.items()}
         H = {t: HDR + ROW * len(cols) for t, cols in TABLES.items()}
         gx, gy = 120, 66
-    ncol, nrow = 7, 6
+    ncol, nrow = 4, 3
     colw = [max([W[t] for t in TABLES if POS[t][0] == c] or [0]) for c in range(ncol)]
     rowh = [max([H[t] for t in TABLES if POS[t][1] == r] or [0]) for r in range(nrow)]
     x0, y0 = 50, 112
     X = [x0 + sum(colw[:c]) + c * gx for c in range(ncol)]
     Y = [y0 + sum(rowh[:r]) + r * gy for r in range(nrow)]
-    box = {t: (X[POS[t][0]], Y[POS[t][1]] + (0 if compact else DY.get(t, 0)), W[t], H[t]) for t in TABLES}
+    box = {t: (X[POS[t][0]], Y[POS[t][1]], W[t], H[t]) for t in TABLES}
     return box, X, Y, colw, rowh, gx, gy
 
 
@@ -228,21 +221,22 @@ def build(compact):
         folders.setdefault(f, []).append(n)
     meas_lines = [f"{folder}: " + ", ".join(names) for folder, names in folders.items()]
     if not compact:
-        text(50, 24, 1200, 46, "Data model: facts, header, bridge and normalized dimensions", 30, INK, True)
-        text(50, 66, W_ - 100, 24, "Blue: facts and the order header. Orange: bridge. Green: dimensions. PK key, FK foreign key, italic = hidden column. "
+        text(50, 24, 1200, 46, "Data model: a star with two facts, a bridge and five dimensions", 30, INK, True)
+        text(50, 66, W_ - 100, 24, "Blue: facts. Orange: bridge. Green: dimensions. PK key, FK foreign key, italic = hidden column. "
                                    "Every line is one to many, the one side filters the many side. Dashed: inactive.", 13, MUTED)
     start = len(svg)
     for t in TABLES:
         draw_table(t)
     for i, (p, ps, pcol, c, cs, ccol, active, lane) in enumerate(spec):
         line(route(port(p, ps, pcol, i), ps, port(c, cs, ccol, i), cs, lane), active)
-    # measures box: bottom left, under the customer side, in the columns the lines do not use
-    mx_, my_ = box["Store Country"][0] if False else X_left(box), box["Sales"][1]
+    # measures box: under the bridge, in a grid cell no table uses
+    mx_, my_ = box["Store Product"][0], box["Store"][1]
     if compact:
         mw, mh = 150, 52
         rect(mx_, my_, mw, mh, BRAND_MEASURE[0], BRAND_MEASURE[1], mh)
         text(mx_ + 4, my_ + 3, mw - 8, 26, "_Measures", 15, BRAND_MEASURE[2], True, "center")
         text(mx_ + 4, my_ + 27, mw - 8, 22, f"{len(MEAS)} measures", 12, BRAND_MEASURE[2], False, "center")
+        W_ = max(W_, mx_ + mw + 50)
         H_ = max(b[1] + b[3] for b in box.values()) + 40
     else:
         mw = int(math.ceil(max(tw(s, 11) for s in meas_lines) + 30))
@@ -251,13 +245,10 @@ def build(compact):
         text(mx_ + 12, my_ + 2, mw - 24, HDR - 4, f"_Measures  ·  {len(MEAS)} measures", 15, INK, True)
         for i, s in enumerate(meas_lines):
             text(mx_ + 12, my_ + HDR + 4 + i * 24, mw - 24, 24, s, 11, INK)
-        assert mx_ + mw < box["Store"][0] - 20 or my_ + mh < box["Store"][1], "the measures box would touch the Store column"
+        assert all(mx_ >= b[0] + b[2] or my_ >= b[1] + b[3] or my_ + mh <= b[1] for b in box.values()), "the measures box would touch a table"
+        W_ = max(W_, mx_ + mw + 50)
         H_ = max(max(b[1] + b[3] for b in box.values()), my_ + mh) + 50
     return cells, svg, start, W_, H_
-
-
-def X_left(box):
-    return 50
 
 
 compact_only = len(sys.argv) > 2
@@ -265,9 +256,9 @@ cells, svg, start, W_, H_ = build(False)
 mx = ('<mxfile host="app.diagrams.net"><diagram id="model" name="Data model"><mxGraphModel grid="0" page="1" '
       f'pageWidth="{W_}" pageHeight="{H_}" background="#FFFFFF" math="0" shadow="0"><root><mxCell id="0" /><mxCell id="1" parent="0" />'
       + "".join(cells) + "</root></mxGraphModel></diagram></mxfile>")
-label = (f"Data model of the fixed report: the Sales fact ({ROWS['Sales']} rows) and its header Orders ({ROWS['Orders']}), a second fact Exchange Rate ({ROWS['Exchange Rate']}), "
-         f"a Store Product bridge ({ROWS['Store Product']}) and {len(TABLES) - 4} normalized dimensions, one to many and single direction; Orders joins Date twice (order date active, "
-         f"delivery date inactive); a _Measures table with {len(MEAS)} measures")
+label = (f"Data model of the fixed report, a star: the Sales fact ({ROWS['Sales']} rows) and a second fact Exchange Rate ({ROWS['Exchange Rate']}), "
+         f"a Store Product bridge ({ROWS['Store Product']}) and {len(TABLES) - len(KIND)} dimensions, one to many and single direction; Sales joins Date twice "
+         f"(order date active, delivery date inactive); a _Measures table with {len(MEAS)} measures")
 out = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W_}" height="{H_}" viewBox="0 0 {W_} {H_}" role="img" aria-label="{html.escape(label, quote=True)}" '
        f'content="{html.escape(mx, quote=True)}"><rect width="{W_}" height="{H_}" fill="#FFFFFF"/>' + "".join(svg) + "</svg>")
 Path(OUT).write_text(out, encoding="utf-8")

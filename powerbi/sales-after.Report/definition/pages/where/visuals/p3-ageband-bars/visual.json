@@ -10,7 +10,7 @@
     "tabOrder": 21
   },
   "visual": {
-    "visualType": "barChart",
+    "visualType": "stackedAreaChart",
     "query": {
       "queryState": {
         "Category": {
@@ -20,33 +20,15 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Age Band"
+                      "Entity": "Customer"
                     }
                   },
                   "Property": "Age Band"
                 }
               },
-              "queryRef": "Age Band.Age Band",
+              "queryRef": "Customer.Age Band",
               "nativeQueryRef": "Age Band",
               "active": true
-            }
-          ]
-        },
-        "Y": {
-          "projections": [
-            {
-              "field": {
-                "Measure": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "_Measures"
-                    }
-                  },
-                  "Property": "Sales Amount"
-                }
-              },
-              "queryRef": "_Measures.Sales Amount",
-              "nativeQueryRef": "Sales Amount"
             }
           ]
         },
@@ -67,6 +49,24 @@
               "nativeQueryRef": "Gender"
             }
           ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Measures"
+                    }
+                  },
+                  "Property": "Sales Amount"
+                }
+              },
+              "queryRef": "_Measures.Sales Amount",
+              "nativeQueryRef": "Sales Amount"
+            }
+          ]
         }
       },
       "sortDefinition": {
@@ -76,7 +76,7 @@
               "Column": {
                 "Expression": {
                   "SourceRef": {
-                    "Entity": "Age Band"
+                    "Entity": "Customer"
                   }
                 },
                 "Property": "Age Band"
@@ -196,33 +196,6 @@
           }
         }
       ],
-      "labels": [
-        {
-          "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "true"
-                }
-              }
-            },
-            "labelDisplayUnits": {
-              "expr": {
-                "Literal": {
-                  "Value": "1000000D"
-                }
-              }
-            },
-            "labelPrecision": {
-              "expr": {
-                "Literal": {
-                  "Value": "1L"
-                }
-              }
-            }
-          }
-        }
-      ],
       "categoryAxis": [
         {
           "properties": {
@@ -239,13 +212,6 @@
       "valueAxis": [
         {
           "properties": {
-            "show": {
-              "expr": {
-                "Literal": {
-                  "Value": "false"
-                }
-              }
-            },
             "showAxisTitle": {
               "expr": {
                 "Literal": {
@@ -253,10 +219,10 @@
                 }
               }
             },
-            "gridlineShow": {
+            "labelDisplayUnits": {
               "expr": {
                 "Literal": {
-                  "Value": "false"
+                  "Value": "1000000D"
                 }
               }
             }

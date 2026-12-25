@@ -34,13 +34,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Color"
+                      "Entity": "Product"
                     }
                   },
                   "Property": "Color"
                 }
               },
-              "queryRef": "Color.Color",
+              "queryRef": "Product.Color",
               "nativeQueryRef": "Color"
             },
             {
@@ -268,7 +268,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "200D"
+                  "Value": "180D"
                 }
               }
             }
@@ -282,13 +282,13 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "70D"
+                  "Value": "60D"
                 }
               }
             }
           },
           "selector": {
-            "metadata": "Color.Color"
+            "metadata": "Product.Color"
           }
         },
         {
@@ -296,7 +296,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "74D"
                 }
               }
             }
@@ -310,7 +310,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "74D"
                 }
               }
             }
@@ -324,7 +324,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "74D"
                 }
               }
             }
@@ -338,7 +338,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "74D"
                 }
               }
             }
@@ -352,7 +352,7 @@
             "value": {
               "expr": {
                 "Literal": {
-                  "Value": "76D"
+                  "Value": "74D"
                 }
               }
             }

@@ -128,7 +128,7 @@
             "fontSize": {
               "expr": {
                 "Literal": {
-                  "Value": "40D"
+                  "Value": "26D"
                 }
               }
             },

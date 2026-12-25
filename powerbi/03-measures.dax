@@ -13,8 +13,8 @@
 //   Currency (page 5):   Avg Exchange Rate, Orders, Sales Amount
 //   Helpers (no visual): Total Cost, Margin, All Products, Products Missing
 //
-// The facts are Sales (order line) and Exchange Rate; Orders is the header of Sales. Orders filters Sales, never the other way, so a
-// measure that counts something on Orders under a filter on Sales (Customers) says so with CROSSFILTER.
+// The facts are Sales (order line, with the date, customer, store and currency of its order) and Exchange Rate. Every dimension is
+// one hop from a fact and filters it in one direction.
 
 // ===== Display folder: Sales =====
 
@@ -46,13 +46,10 @@ DIVIDE ( [Margin], [Sales Amount] )
 Orders =
 DISTINCTCOUNT ( Sales[Order Key] )
 
-// Customers: number of distinct customers who bought. Sales filters Orders inside the measure, so a product or category filter counts only the customers who bought it.
+// Customers: number of distinct customers who bought.
 // Format: #,0
 Customers =
-CALCULATE (
-    DISTINCTCOUNT ( Orders[Customer Key] ),
-    CROSSFILTER ( Orders[Order Key], Sales[Order Key], BOTH )
-)
+DISTINCTCOUNT ( Sales[Customer Key] )
 
 // Avg Order Value: Sales Amount per order. One division, no iteration over orders.
 // Format: client.currency + #,0.00
@@ -66,7 +63,7 @@ DIVIDE ( [Sales Amount], [Orders] )
 // Format: client.currency + #,0
 Sales PY =
 VAR LastSale =
-    CALCULATE ( MAX ( Orders[Order Date] ), REMOVEFILTERS () )
+    CALCULATE ( MAX ( Sales[Order Date] ), REMOVEFILTERS () )
 RETURN
     CALCULATE (
         [Sales Amount],
@@ -89,12 +86,16 @@ RETURN
 
 // ===== Display folder: Delivery =====
 
-// Avg Delivery Days: average days from order to delivery per order, for the orders delivered in the period. Ignores product filters. Uses the inactive Delivery Date relationship (USERELATIONSHIP).
+// Avg Delivery Days: average days from order to delivery per order (not per line), for the orders delivered in the period. Ignores product filters. Uses the inactive Delivery Date relationship (USERELATIONSHIP).
 // Format: 0.0
 Avg Delivery Days =
 CALCULATE (
-    AVERAGEX ( Orders, Orders[Delivery Date] - Orders[Order Date] ),
-    USERELATIONSHIP ( Orders[Delivery Date], 'Date'[Date] )
+    AVERAGEX (
+        SUMMARIZE ( Sales, Sales[Order Key], Sales[Order Date], Sales[Delivery Date] ),
+        Sales[Delivery Date] - Sales[Order Date]
+    ),
+    USERELATIONSHIP ( Sales[Delivery Date], 'Date'[Date] ),
+    REMOVEFILTERS ( Product )
 )
 
 

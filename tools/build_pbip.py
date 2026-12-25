@@ -222,14 +222,13 @@ def make_fields(kind):
     f = {"Year": pick("Date", "Year"), "Month": pick("Date", "Month"), "Country": pick("Customer", "Country"),
          "Category": pick("Product", "Category"), "Subcategory": pick("Product", "Subcategory"),
          "Product Name": pick("Product", "Product Name")}
-    if kind == "after":  # the normalized tables of the fixed model
-        f.update({"Country": ("Country", "Country"), "Category": ("Category", "Category"),
-                  "Subcategory": ("Subcategory", "Subcategory"), "Continent": ("Continent", "Continent"),
-                  "State": ("State", "State"), "City": ("City", "City"), "Store Country": ("Store Country", "Store Country"),
-                  "Age Band": ("Age Band", "Age Band"), "Occupation": ("Occupation", "Occupation"), "Store": ("Store", "Store"),
-                  "Manufacturer": ("Manufacturer", "Manufacturer"), "Brand": ("Brand", "Brand"), "Color": ("Color", "Color"),
+    if kind == "after":  # the star: every attribute in its dimension
+        f.update({"Continent": ("Customer", "Continent"), "State": ("Customer", "State"), "City": ("Customer", "City"),
+                  "Age Band": ("Customer", "Age Band"), "Occupation": ("Customer", "Occupation"), "Gender": ("Customer", "Gender"),
+                  "Store": ("Store", "Store"), "Store Country": ("Store", "Store Country"),
+                  "Manufacturer": ("Product", "Manufacturer"), "Brand": ("Product", "Brand"), "Color": ("Product", "Color"),
                   "Currency Code": ("Currency", "Currency Code"), "Currency Name": ("Currency", "Currency Name"),
-                  "Year Month": ("Date", "Year Month"), "Gender": ("Customer", "Gender")})
+                  "Year Month": ("Date", "Year Month")})
     return f
 
 

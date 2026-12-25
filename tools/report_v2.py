@@ -106,6 +106,21 @@ def chart(name, rect, z, vtype, roles, title, alt, objects=None, sort=None):
     return bp.container(name, x, y, w, h, z, v)
 
 
+def donut(name, rect, z, F, key, measure, title, alt):
+    return chart(name, rect, z, "donutChart",
+                 {"Category": {"projections": [bp.proj_col(F, key, True)]}, "Y": {"projections": [bp.proj_m(measure)]}}, title, alt,
+                 objects={"legend": [{"properties": {"show": lit("true"), "position": lit("'Right'")}}],
+                          "labels": [{"properties": {"show": lit("true")}}]},
+                 sort=[bp.sort_m(measure, "Descending")])
+
+
+def avg_line(measure, label):
+    """Analytics pane line whose value is the measure over everything on the chart."""
+    return [{"properties": {"show": lit("true"), "value": {"expr": bp.meas_field(measure)}, "lineColor": hexc(HEX[1]),
+                            "style": lit("'dashed'"), "transparency": lit("30D"), "displayName": lit(f"'{label}'"),
+                            "dataLabelShow": lit("true"), "dataLabelText": lit("'Name'")}, "selector": {"id": "1"}}]
+
+
 def page_one(F, cells, cards):
     m = bp.proj_m
     out = []
@@ -138,13 +153,12 @@ def page_one(F, cells, cards):
                      objects={"legend": [{"properties": {"show": lit("false")}}],
                               "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D")}}]},
                      sort=[bp.sort_m("Sales Amount", "Descending")]))
-    out.append(chart("p1-country-bars", cards[2], 22, "clusteredBarChart",
+    out.append(chart("p1-country-bars", cards[2], 22, "lineClusteredColumnComboChart",
                      {"Category": {"projections": [bp.proj_col(F, "Country", True)]},
-                      "Y": {"projections": [m("Sales Amount")]}},
-                     "Which countries buy the most?", "Sales amount by country, largest first",
-                     objects={"legend": [{"properties": {"show": lit("false")}}],
-                              "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D"),
-                                                         "labelPrecision": lit("1L")}}],
+                      "Y": {"projections": [m("Sales Amount")]}, "Y2": {"projections": [m("Sales YoY %")]}},
+                     "Which countries buy the most, and are they growing?", "Sales amount by country, largest first, with the change against last year",
+                     objects={"legend": [{"properties": {"show": lit("true"), "position": lit("'Top'")}}],
+                              "labels": [{"properties": {"show": lit("true")}}],  # auto units: one setting serves money and percent
                               "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
                               "valueAxis": [{"properties": {"show": lit("false"), "showAxisTitle": lit("false"),
                                                             "gridlineShow": lit("false")}}]},
@@ -180,7 +194,10 @@ def page_two(F, cards):
                       "Size": {"projections": [m("Sales Amount")]}},
                      "Which categories grow and keep their margin?", "Margin percent against sales growth by category",
                      objects={"legend": [{"properties": {"show": lit("false")}}],
-                              "categoryLabels": [{"properties": {"show": lit("true")}}]}))
+                              "categoryLabels": [{"properties": {"show": lit("true")}}],
+                              "trend": [{"properties": {"show": lit("true"), "lineColor": hexc(HEX[1]), "style": lit("'dashed'"), "transparency": lit("0D")}}],
+                              "y1AxisReferenceLine": avg_line("Sales YoY %", "Overall growth"),
+                              "xAxisReferenceLine": avg_line("Margin %", "Overall margin")}))
     out.append(chart("p2-category-matrix", cards[2], 22, "pivotTable",
                      {"Rows": {"projections": [bp.proj_col(F, "Category", True), bp.proj_col(F, "Subcategory", False)]},
                       "Values": {"projections": [m(x) for x in ("Sales Amount", "Sales YoY %", "Margin %")]}},
@@ -190,20 +207,6 @@ def page_two(F, cards):
                               "rowHeaders": [{"properties": {"fontSize": lit("9D")}}]},
                      sort=[bp.sort_m("Sales Amount", "Descending")]))
     return out
-
-
-def bars(name, rect, z, F, key, title, alt, measure="Sales Amount", sort_by_key=False, series=None):
-    sort = [sort_ok(F, key, "Ascending")] if sort_by_key else [bp.sort_m(measure, "Descending")]
-    roles = {"Category": {"projections": [bp.proj_col(F, key, True)]}, "Y": {"projections": [bp.proj_m(measure)]}}
-    if series:  # stacked: the bars still add up to the total
-        roles["Series"] = {"projections": [bp.proj_col(F, series)]}
-    return chart(name, rect, z, "barChart" if series else "clusteredBarChart", roles, title, alt,
-                 objects={"legend": [{"properties": {"show": lit("true" if series else "false"), "position": lit("'Top'")}}],
-                          "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D") if measure == "Sales Amount" else lit("0D"),
-                                                     "labelPrecision": lit("1L")}}],
-                          "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
-                          "valueAxis": [{"properties": {"show": lit("false"), "showAxisTitle": lit("false"), "gridlineShow": lit("false")}}]},
-                 sort=sort)
 
 
 def table_visual(name, rect, z, F, columns, measures, title, alt, sort_measure="Sales Amount"):
@@ -235,16 +238,33 @@ def big_number(name, rect, z, measure, title, alt):
 def page_three(F, c):  # Where: the place chain, the age bands, the occupations
     return [matrix_visual("p3-geography-matrix", c[0], 20, F, ("Continent", "Country", "State", "City"), ("Sales Amount", "Sales YoY %", "Customers"),
                           "Where do customers live and buy?", "Sales, growth and customers by continent, country, state and city; expand a row to drill down"),
-            bars("p3-ageband-bars", c[1], 21, F, "Age Band", "Which age groups spend the most?", "Sales amount by age band and gender, youngest first", sort_by_key=True, series="Gender"),
+            chart("p3-ageband-bars", c[1], 21, "stackedAreaChart",
+                  {"Category": {"projections": [bp.proj_col(F, "Age Band", True)]}, "Series": {"projections": [bp.proj_col(F, "Gender")]},
+                   "Y": {"projections": [bp.proj_m("Sales Amount")]}},
+                  "Which age groups spend the most?", "Sales amount by age band and gender, youngest first",
+                  objects={"legend": [{"properties": {"show": lit("true"), "position": lit("'Top'")}}],
+                           "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
+                           "valueAxis": [{"properties": {"showAxisTitle": lit("false"), "labelDisplayUnits": lit("1000000D")}}]},
+                  sort=[sort_ok(F, "Age Band", "Ascending")]),
             table_visual("p3-occupation-table", c[2], 22, F, [("Occupation", 190)], [("Sales Amount", 90), ("Customers", 70)],
                          "Which jobs spend the most?", "Occupations ranked by sales amount")]
 
 
 def page_four(F, c):  # Stores: delivery, coverage through the bridge, brands
-    return [table_visual("p4-store-table", c[0], 20, F, [("Store", 230)],
-                         [("Sales Amount", 80), ("Orders", 60), ("Avg Delivery Days", 80), ("Products Carried", 80), ("Store Coverage %", 80)],
-                         "Which stores sell the most and carry the most products?", "Stores ranked by sales amount, with delivery days and product coverage"),
-            bars("p4-store-country-bars", c[1], 21, F, "Store Country", "Which store countries sell the most?", "Sales amount by the country of the store, largest first"),
+    stores = table_visual("p4-store-table", c[0], 20, F, [("Store", 230)],
+                          [("Sales Amount", 80), ("Orders", 60), ("Avg Delivery Days", 80), ("Products Carried", 80), ("Store Coverage %", 80)],
+                          "Which stores sell the most and carry the most products?", "Stores ranked by sales amount, with delivery days and product coverage")
+    stores["visual"]["objects"]["columnFormatting"] = [{"properties": {"dataBars": {
+        "positiveColor": theme_colour(2), "negativeColor": theme_colour(2), "axisColor": hexc("#E3E8EE"),
+        "reverseDirection": lit("false"), "hideText": lit("false")}}, "selector": {"metadata": f"{bp.MEAS_ENT}.Store Coverage %"}}]
+    return [stores,
+            chart("p4-store-country-bars", c[1], 21, "treemap",
+                  {"Group": {"projections": [bp.proj_col(F, "Store Country", True)]}, "Values": {"projections": [bp.proj_m("Sales Amount")]}},
+                  "Which store countries sell the most?", "Sales amount by the country of the store",
+                  objects={"legend": [{"properties": {"show": lit("false")}}],
+                           "categoryLabels": [{"properties": {"show": lit("true")}}],
+                           "labels": [{"properties": {"show": lit("true"), "labelDisplayUnits": lit("1000000D")}}]},
+                  sort=[bp.sort_m("Sales Amount", "Descending")]),
             matrix_visual("p4-brand-matrix", c[2], 22, F, ("Manufacturer", "Brand", "Product Name"), ("Sales Amount", "Stores Carrying"),
                           "Which brands reach the most stores?", "Sales and stores carrying by manufacturer, brand and product; expand a row to drill down")]
 
@@ -260,7 +280,7 @@ def page_five(F, c):  # Currency: the rate trend
                            "categoryAxis": [{"properties": {"showAxisTitle": lit("false")}}],
                            "valueAxis": [{"properties": {"showAxisTitle": lit("false")}}]},
                   sort=[sort_ok(F, "Year Month", "Ascending")]),
-            bars("p5-orders-bars", c[1], 21, F, "Currency Name", "Which currencies do customers pay in?", "Orders by currency, largest first", measure="Orders"),
+            donut("p5-orders-bars", c[1], 21, F, "Currency Name", "Orders", "Which currencies do customers pay in?", "Share of orders by currency"),
             table_visual("p5-currency-table", c[2], 22, F, [("Currency Code", 60), ("Currency Name", 120)],
                          [("Avg Exchange Rate", 90), ("Orders", 60), ("Sales Amount", 90)],
                          "What is each currency worth?", "Average exchange rate, orders and sales amount by currency", sort_measure="Orders")]

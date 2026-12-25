@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Manufacturer"
+                      "Entity": "Product"
                     }
                   },
                   "Property": "Manufacturer"
                 }
               },
-              "queryRef": "Manufacturer.Manufacturer",
+              "queryRef": "Product.Manufacturer",
               "nativeQueryRef": "Manufacturer",
               "active": true
             },
@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Brand"
+                      "Entity": "Product"
                     }
                   },
                   "Property": "Brand"
                 }
               },
-              "queryRef": "Brand.Brand",
+              "queryRef": "Product.Brand",
               "nativeQueryRef": "Brand",
               "active": false
             },

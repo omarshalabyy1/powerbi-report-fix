@@ -1,4 +1,4 @@
-/// Dimension. When: one row per calendar day, marked as the date table. Orders join on the order date (active) and on the delivery date (inactive, switched on by Avg Delivery Days); Exchange Rate joins on its date. All time comparisons (previous year) run on it.
+/// Dimension. When: one row per calendar day, marked as the date table. Sales joins on the order date (active) and on the delivery date (inactive, switched on by Avg Delivery Days); Exchange Rate joins on its date. All time comparisons (previous year) run on it.
 table Date
 	dataCategory: Time
 	lineageTag: c1eac141-fc60-5427-b547-6d075172649f

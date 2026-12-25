@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Category"
+                      "Entity": "Product"
                     }
                   },
                   "Property": "Category"
                 }
               },
-              "queryRef": "Category.Category",
+              "queryRef": "Product.Category",
               "nativeQueryRef": "Category",
               "active": true
             },
@@ -35,13 +35,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Subcategory"
+                      "Entity": "Product"
                     }
                   },
                   "Property": "Subcategory"
                 }
               },
-              "queryRef": "Subcategory.Subcategory",
+              "queryRef": "Product.Subcategory",
               "nativeQueryRef": "Subcategory",
               "active": false
             }

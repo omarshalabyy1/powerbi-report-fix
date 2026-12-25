@@ -20,13 +20,13 @@
                 "Column": {
                   "Expression": {
                     "SourceRef": {
-                      "Entity": "Category"
+                      "Entity": "Product"
                     }
                   },
                   "Property": "Category"
                 }
               },
-              "queryRef": "Category.Category",
+              "queryRef": "Product.Category",
               "nativeQueryRef": "Category",
               "active": true
             }

@@ -1,4 +1,4 @@
-"""Writes powerbi/sales-after.SemanticModel (TMDL) for the 22-table model from spec22.py, the M blocks of powerbi/01-power-query.md,
+"""Writes powerbi/sales-after.SemanticModel (TMDL) for the star model from spec22.py, the M blocks of powerbi/01-power-query.md,
 the Date DAX of powerbi/02-model.md and the measures of powerbi/03-measures.dax. Replaces build_pbip.build_after_model."""
 import shutil
 
@@ -7,7 +7,7 @@ import spec22 as S  # noqa: E402
 
 T, q, w, gid = bp.T, bp.q, bp.w, bp.gid
 DTYPE = {"i": "int64", "d": "dateTime", "t": "string", "n": "double"}
-bp.SORT_KEYS = {("Date", "Month Number"), ("Age Band", "Age Band Key")}  # a sort-by column must stay available in MDX
+bp.SORT_KEYS = {("Date", "Month Number"), ("Customer", "Age Band Key")}  # a sort-by column must stay available in MDX
 PLACE_UNKNOWN = " It has an Unknown member (key -1) for a row whose key is missing."
 
 
@@ -32,15 +32,15 @@ def build_after_model(proj, sm):
     for name, kind, _, desc, cols in S.T:
         text = bp.table_head(proj, name, desc + (PLACE_UNKNOWN if kind == "Dimension" else ""))
         for i, (col, t, _d) in enumerate(cols):
-            hidden = name in S.HIDE_ALL or col.endswith(" Key") or (name, col) in S.HIDE_EXTRA
-            is_key = kind in ("Dimension", "Header") and i == 0
+            hidden = name in S.HIDE_ALL or col.endswith(" Key")
+            is_key = kind == "Dimension" and i == 0
             fmt = S.FORMAT.get(col) or ("0" if col.endswith(" Key") else None)
             text += bp.tmdl_column(proj, name, col, DTYPE[t], fmt=fmt, hidden=hidden, summ="none", key=is_key,
                                    sort=S.SORT_BY.get((name, col)), desc=_d, category=S.CATEGORY.get((name, col))) + "\n"
         text += bp.tmdl_partition(name, mq[key(f"{name} (loaded)")]) + f"\n{T}annotation PBI_ResultType = Table\n"
         w(d / "tables" / f"{name}.tmdl", text)
 
-    date = bp.table_head(proj, "Date", "Dimension. When: one row per calendar day, marked as the date table. Orders join on the order date "
+    date = bp.table_head(proj, "Date", "Dimension. When: one row per calendar day, marked as the date table. Sales joins on the order date "
                                        "(active) and on the delivery date (inactive, switched on by Avg Delivery Days); Exchange Rate joins on its date. "
                                        "All time comparisons (previous year) run on it.", category="Time")
     for col, dt, fmt, hid, desc, fo, cat, is_key in bp.DATE_COLS:

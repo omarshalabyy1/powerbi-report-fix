@@ -9,27 +9,14 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DataFolder", "Sales", "Orders", "Exchange Rate", "Store Product", "Customer", "Occupation", "Age Band", "City", "State", "Country", "Continent", "Store", "Store Country", "Product", "Subcategory", "Category", "Brand", "Manufacturer", "Color", "Currency"]
+annotation PBI_QueryOrder = ["DataFolder", "Sales", "Exchange Rate", "Store Product", "Customer", "Store", "Product", "Currency"]
 
 ref table Sales
-ref table Orders
 ref table 'Exchange Rate'
 ref table 'Store Product'
 ref table Customer
-ref table Occupation
-ref table 'Age Band'
-ref table City
-ref table State
-ref table Country
-ref table Continent
 ref table Store
-ref table 'Store Country'
 ref table Product
-ref table Subcategory
-ref table Category
-ref table Brand
-ref table Manufacturer
-ref table Color
 ref table Currency
 ref table Date
 ref table _Measures
